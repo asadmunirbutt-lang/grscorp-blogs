@@ -8,6 +8,7 @@
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
+  <script src="care-seed.js"></script>
   <!-- PWA -->
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#b44eff">
@@ -2078,10 +2079,10 @@
 
         <!-- RIGHT: food → laundry → notes → supplies -->
         <div class="col-right">
-          <!-- Azlan's Food Log -->
+          <!-- Food Log -->
           <div class="laundry-inline" id="sec-food" style="margin-top:14px">
             <div class="laundry-inline-hdr" style="border-bottom-color:rgba(255,64,129,0.2)">
-              <span style="color:#ff4081">🍽️ Azlan's Food Log</span>
+              <span style="color:#ff4081">🍽️ <span class="cp-child-poss">Child's</span> Food Log</span>
               <div style="display:flex;gap:6px">
                 <button class="laundry-log-toggle" id="food-log-toggle" onclick="toggleSection('food')" style="background:rgba(255,64,129,0.12);border-color:rgba(255,64,129,0.35);color:#ff4081">+ Log Entry</button>
                 <button class="laundry-hist-toggle" id="food-hist-toggle" onclick="toggleSectionHistory('food')">📋 History</button>
@@ -2372,7 +2373,7 @@
   <!-- ── CARE LOG ── -->
   <div class="view" id="view-carelog">
     <div class="cl-top">
-      <div class="cl-title">🏥 Azlan's Care Log</div>
+      <div class="cl-title">🏥 <span class="cp-child-poss">Child's</span> Care Log</div>
       <div class="cl-date-row">
         <button class="date-nav-btn" onclick="stepCareDate(-1)">◀</button>
         <div class="cl-date-label" id="cl-date-label">—</div>
@@ -2421,8 +2422,8 @@
         </div>
         <div class="cl-sec-body" id="cl-sec-settings">
           <div class="cl-settings-grid">
-            <div class="cl-fg"><label>Weight (kg)</label><input type="number" id="cs-weight" step="0.1" placeholder="56.6"></div>
-            <div class="cl-fg"><label>Height (cm)</label><input type="number" id="cs-height" step="0.1" placeholder="150"></div>
+            <div class="cl-fg"><label>Weight (kg)</label><input type="number" id="cs-weight" step="0.1" placeholder="e.g. 40"></div>
+            <div class="cl-fg"><label>Height (cm)</label><input type="number" id="cs-height" step="0.1" placeholder="e.g. 140"></div>
             <div class="cl-fg"><label>Calorie goal (kcal/day)</label><input type="number" id="cs-kcal" placeholder="1800"></div>
             <div class="cl-fg"><label>Protein goal (g/day)</label><input type="number" id="cs-protein" placeholder="54"></div>
             <div class="cl-fg"><label>Fluid goal (mL/day)</label><input type="number" id="cs-fluid" placeholder="e.g. 1500"></div>
@@ -2643,20 +2644,8 @@
           💊 Medication Log <span id="cl-meds-badge" class="cl-badge"></span> <span class="cl-sec-arrow" id="cl-arr-cl-meds">▼</span>
         </div>
         <div class="cl-sec-body" id="cl-sec-cl-meds">
-          <div class="med-type-row cl-med-type-row" style="flex-wrap:wrap;gap:6px;margin-bottom:10px">
-            <button class="med-type-btn active" onclick="setCLMedType('Famotidine 20 MG',this)">🛡️ Famotidine 20 MG</button>
-            <button class="med-type-btn" onclick="setCLMedType('Pantoprazole 40 MG',this)">🌅 Pantoprazole 40 MG</button>
-            <button class="med-type-btn" onclick="setCLMedType('Creon 24,000 (pancrelipase)',this)">🧪 Creon 24,000</button>
-            <button class="med-type-btn" onclick="setCLMedType('cloNIDine HCl 0.1 MG',this)">🌙 cloNIDine (bedtime)</button>
-            <button class="med-type-btn" onclick="setCLMedType('diazePAM 20 MG rectal (Diastat)',this)" style="border-color:rgba(255,82,82,0.5)">🚨 diazePAM (seizure)</button>
-            <button class="med-type-btn" onclick="setCLMedType('Ondansetron 4 MG (Zofran)',this)">🤢 Zofran/Ondansetron</button>
-            <button class="med-type-btn" onclick="setCLMedType('Miralax 17g (PEG 3350)',this)">💩 Miralax</button>
-            <button class="med-type-btn" onclick="setCLMedType('Vraylar 1.5 MG',this)">✨ Vraylar 1.5 MG</button>
-            <button class="med-type-btn" onclick="setCLMedType('Vraylar 0.5 MG',this)">✨ Vraylar 0.5 MG</button>
-            <button class="med-type-btn" onclick="setCLMedType('Magnesium 400 MG',this)">🧲 Magnesium 400 MG</button>
-            <button class="med-type-btn" onclick="setCLMedType('Krill Oil',this)">🐟 Krill Oil</button>
-            <button class="med-type-btn" onclick="setCLMedType('Fiber Sup',this)">🌾 Fiber Sup</button>
-            <button class="med-type-btn" onclick="setCLMedType('Vitamin D',this)">🌞 Vitamin D</button>
+          <div class="med-type-row cl-med-type-row" id="cl-med-type-row" style="flex-wrap:wrap;gap:6px;margin-bottom:10px">
+            <span id="cl-med-btns"></span>
             <button class="med-type-btn" id="clmed-other-btn" onclick="setCLMedType('other',this)">✏️ Other…</button>
           </div>
           <input type="text" id="clmed-name-other" placeholder="Medication name" style="display:none;width:100%;margin-bottom:8px;padding:7px 10px;border-radius:6px;border:1px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.07);color:#fff;font-size:0.88rem">
@@ -2676,54 +2665,7 @@
           💊 Current Medications <span class="cl-sec-arrow" id="cl-arr-meds-ref">▶</span>
         </div>
         <div class="cl-sec-body" id="cl-sec-meds-ref" style="display:none">
-          <div style="font-size:0.83rem;line-height:1.7">
-            <div style="font-size:0.75rem;color:var(--yellow);font-weight:600;margin-bottom:10px;text-transform:uppercase;letter-spacing:0.04em">📋 Discharge Medication List — Albany Med, Nov 8 2026</div>
-            <div class="cl-med-row">
-              <span class="cl-med-name">🛡️ Famotidine 20 MG (Pepcid)</span>
-              <span class="cl-med-sig">1 tablet by mouth <strong>twice daily</strong></span>
-            </div>
-            <div class="cl-med-row">
-              <span class="cl-med-name">🌅 Pantoprazole 40 MG (Protonix)</span>
-              <span class="cl-med-sig">1 tablet <strong>every morning</strong> — <span style="color:var(--coral)">do NOT crush, chew, or split</span> · <em>Start Nov 9</em></span>
-            </div>
-            <div class="cl-med-row">
-              <span class="cl-med-name">🧪 Creon 24,000 (pancrelipase)</span>
-              <span class="cl-med-sig"><strong>With every meal &amp; snack</strong> (up to 4×/day) · do NOT crush or chew</span>
-            </div>
-            <div class="cl-med-row">
-              <span class="cl-med-name">🌙 cloNIDine ER 0.1 MG (Kapvay)</span>
-              <span class="cl-med-sig">1 tablet by mouth <strong>twice daily</strong> (sustained-release 12 hr)</span>
-            </div>
-            <div class="cl-med-row">
-              <span class="cl-med-name">🌙 cloNIDine HCl 0.1 MG (Catapres)</span>
-              <span class="cl-med-sig">1 tablet by mouth <strong>daily at bedtime</strong></span>
-            </div>
-            <div class="cl-med-row">
-              <span class="cl-med-name">🌙 cloNIDine HCl 0.05 MG</span>
-              <span class="cl-med-sig">1 tablet by mouth <strong>as needed</strong> for agitation (up to 2×/day)</span>
-            </div>
-            <div class="cl-med-row" style="background:rgba(255,82,82,0.1);border-radius:6px;padding:5px 8px;margin:4px 0">
-              <span class="cl-med-name">🚨 diazePAM 20 MG rectal kit (Diastat)</span>
-              <span class="cl-med-sig"><strong style="color:var(--coral)">Give 12.5 mg for seizure lasting &gt;5 min — CALL 911 immediately</strong></span>
-            </div>
-            <div class="cl-med-row">
-              <span class="cl-med-name">🤢 Ondansetron 4 MG/5 mL (Zofran)</span>
-              <span class="cl-med-sig">5 mL by mouth every 8 hrs <strong>as needed</strong> for nausea/vomiting — up to 7 days</span>
-            </div>
-            <div class="cl-med-row">
-              <span class="cl-med-name">💩 Miralax 17g (PEG 3350)</span>
-              <span class="cl-med-sig">17 g by mouth <strong>as needed</strong> if no BM &gt;24 hrs — up to 3 days</span>
-            </div>
-            <div class="cl-med-row">
-              <span class="cl-med-name">✨ Vraylar 1.5 MG (Cariprazine)</span>
-              <span class="cl-med-sig">1 capsule by mouth <strong>once daily</strong> (morning)</span>
-            </div>
-            <div class="cl-med-row">
-              <span class="cl-med-name">✨ Vraylar 0.5 MG (Cariprazine)</span>
-              <span class="cl-med-sig">1 capsule by mouth <strong>daily at bedtime</strong></span>
-            </div>
-          </div>
-          <div style="font-size:0.75rem;color:rgba(255,255,255,0.35);margin-top:8px">Source: Albany Medical Center discharge paperwork · MRN 1017600095 · Printed 11/8/2026</div>
+          <div id="cl-meds-ref-body" style="font-size:0.83rem;color:var(--muted)">Medication list loads after sign-in.</div>
         </div>
       </div>
 
@@ -2733,38 +2675,7 @@
           🚨 Warning signs — call doctor / go to ER <span class="cl-sec-arrow" id="cl-arr-warnings">▶</span>
         </div>
         <div class="cl-sec-body" id="cl-sec-warnings" style="display:none">
-          <div style="font-size:0.8rem;font-weight:600;color:var(--yellow);margin-bottom:8px">📞 Call care team if any of these:</div>
-          <ul class="cl-warn-list">
-            <li>🌡️ Fever 100.4°F (38°C) or higher</li>
-            <li>🫄 Belly pain getting worse or coming back</li>
-            <li>🤢 Nausea, vomiting, or unable to tolerate feeds</li>
-            <li>🔴 Redness, swelling, warmth, pus, bad smell, or bleeding at G-tube site — or formula leaking around tube</li>
-            <li>🔧 G-tube clogged after flushing, or tube moves in/out more than usual</li>
-            <li>💩 Greasy, oily, pale, or very bad-smelling stools — or more diarrhea than usual, or constipation &gt;48 hrs</li>
-            <li>🩸 Signs of high blood sugar: very thirsty, peeing much more than usual, waking at night to pee, tiredness, or weight loss</li>
-            <li>🟡 Yellow skin or eyes, dark urine</li>
-          </ul>
-          <div style="font-size:0.8rem;font-weight:600;color:var(--coral);margin:12px 0 8px">🚨 Go to ER or call 911 if:</div>
-          <ul class="cl-warn-list">
-            <li>🫄 Severe belly pain or a hard, swollen belly</li>
-            <li>🩸 Vomiting blood or green fluid — or black/bloody stools</li>
-            <li>💨 Trouble breathing, fast heartbeat, fainting, or confusion</li>
-            <li>💧 Signs of dehydration: no pee for 8+ hours, very dry mouth, no tears, very sleepy</li>
-            <li style="font-weight:600;color:var(--coral)">🔧 G-tube comes out — go to ER right away</li>
-            <li>🍬 Fruity breath, deep fast breathing, or vomiting along with high blood sugar</li>
-          </ul>
-          <div style="font-size:0.8rem;font-weight:600;color:var(--blue);margin:12px 0 8px">📋 G-tube care reminders:</div>
-          <ul class="cl-warn-list" style="border-left-color:rgba(41,121,255,0.4)">
-            <li>Avoid placing gauze underneath the bumper</li>
-            <li>Do NOT deflate balloon or exchange G-tube until 6 weeks post-op</li>
-          </ul>
-          <div style="font-size:0.8rem;font-weight:600;color:var(--mint);margin:12px 0 8px">📞 Emergency contacts:</div>
-          <ul class="cl-warn-list" style="border-left-color:rgba(0,229,160,0.4)">
-            <li>AMC Endocrinology: <strong>518-489-4704</strong></li>
-            <li>AMC Pediatric Gastroenterology: <strong>(518) 262-8831</strong></li>
-            <li>AMC Pediatric Surgery: <strong>(518) 262-5831</strong></li>
-            <li>⏰ Call pediatrician within 1–2 days · Endocrinology in 2–3 days · Surgery follow-up in 10 days</li>
-          </ul>
+          <div id="cl-warnings-body" style="font-size:0.83rem;color:var(--muted)">Warning signs load after sign-in.</div>
         </div>
       </div>
 
@@ -2842,7 +2753,7 @@ const FACILITY     = 'grscorp';
 const ROOMS_VERSION = 4;
 const DEFAULT_ROOMS = [
   // ── UPSTAIRS ──
-  { id:'azlans-room', floor:'upstairs', emoji:'🛏️', name:"Azlan's Room", tasks:[
+  { id:'child-room', floor:'upstairs', emoji:'🛏️', name:"Child's Room", tasks:[
     {id:'ar1', name:'Make bed'},
     {id:'ar2', name:'Change sheets', desc:'Monday Morning & Friday Evening — change if needed', monFriOnly:true},
     {id:'ar3', name:'Check laundry basket', desc:'Put any dirty laundry in the laundry room'},
@@ -2854,7 +2765,7 @@ const DEFAULT_ROOMS = [
     {id:'ar10',name:'Spot wall cleaning'},
     {id:'ar11',name:'Check closets and organize'},
   ]},
-  { id:'azlans-bathroom', floor:'upstairs', emoji:'🛁', name:"Azlan's Bathroom", tasks:[
+  { id:'child-bathroom', floor:'upstairs', emoji:'🛁', name:"Child's Bathroom", tasks:[
     {id:'ab1', name:'Toilet cleaned'},
     {id:'ab2', name:'Sink wiped'},
     {id:'ab3', name:'Mirror cleaned'},
@@ -2865,7 +2776,7 @@ const DEFAULT_ROOMS = [
     {id:'ab8', name:'Clean windows'},
     {id:'ab9', name:'Spot wall cleaning'},
   ]},
-  { id:'asads-room', floor:'upstairs', emoji:'🛏️', name:"Asad's Room", tasks:[
+  { id:'parent-room', floor:'upstairs', emoji:'🛏️', name:"Parent's Room", tasks:[
     {id:'asr1', name:'Make bed'},
     {id:'asr2', name:'Change sheets'},
     {id:'asr3', name:'Put clothes/stuff back in place'},
@@ -2876,7 +2787,7 @@ const DEFAULT_ROOMS = [
     {id:'asr8', name:'Clean windows & mirrors'},
     {id:'asr9', name:'Spot wall cleaning'},
   ]},
-  { id:'asads-bathroom', floor:'upstairs', emoji:'🛁', name:"Asad's Bathroom", tasks:[
+  { id:'parent-bathroom', floor:'upstairs', emoji:'🛁', name:"Parent's Bathroom", tasks:[
     {id:'asb1', name:'Toilet cleaned'},
     {id:'asb2', name:'Sink wiped'},
     {id:'asb3', name:'Mirror cleaned'},
@@ -2976,8 +2887,8 @@ const DEFAULT_ROOMS = [
     {id:'db9', name:'Spot wall cleaning'},
   ]},
   { id:'final-checks', floor:'downstairs', emoji:'✅', name:'Final Checks', tasks:[
-    {id:'fc1', name:"Check Azlan's food supplies", desc:"If anything low or needed, add to Supplies Needed section"},
-    {id:'fc2', name:'Water bottles for Azlan', desc:'Ensure at least 5 filled water bottles in the fridge'},
+    {id:'fc1', name:"Check the child's food supplies", desc:"If anything low or needed, add to Supplies Needed section"},
+    {id:'fc2', name:'Water bottles for the child', desc:'Ensure at least 5 filled water bottles in the fridge'},
     {id:'fc3', name:'Take trash bins out to the road', desc:'Monday is trash day — place all bins at the roadside before end of shift', sunOnly:true},
     {id:'fc4', name:'Bring trash bins back to driveway', desc:'Morning shift — bring bins back after Monday morning pickup', monOnly:true},
   ]},
@@ -3131,6 +3042,57 @@ async function showForgot() {
   catch (e) { showToast(e.message, true); }
 }
 
+// ================================================================
+//  PRIVATE CARE PROFILE
+//  The child's name, medications, warning signs and AI care notes are
+//  stored in Firestore (facilities/<facility>.careProfile), never in this
+//  public file. They load only after sign-in.
+// ================================================================
+let careProfile = { childName: '', childRoomId: 'child-room', clMeds: [], medRefHtml: '', warningsHtml: '', voiceMeds: [], aiNotes: '' };
+
+async function loadCareProfile(isAdmin) {
+  try {
+    const ref  = db.collection('facilities').doc(FACILITY);
+    const snap = await ref.get();
+    const data = snap.data() || {};
+    let p = data.careProfile;
+    // One-time move: an admin's first sign-in saves the seed privately.
+    if (!p && isAdmin && typeof CARE_SEED !== 'undefined') {
+      p = CARE_SEED.profile;
+      const upd = { careProfile: p };
+      if (!data.careSettings) upd.careSettings = CARE_SEED.careSettings;
+      await ref.set(upd, { merge: true });
+    }
+    if (p) Object.assign(careProfile, p);
+  } catch (e) { console.warn('careProfile load failed', e); }
+  applyCareProfile();
+}
+
+function escCP(t) { return String(t ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+function applyCareProfile() {
+  const nm = (careProfile.childName || '').trim();
+  document.querySelectorAll('.cp-child-poss').forEach(el => { el.textContent = nm ? nm + "'s" : "Child's"; });
+  // Care Log medication buttons
+  const holder = document.getElementById('cl-med-btns');
+  if (holder) {
+    holder.outerHTML = '<span id="cl-med-btns" style="display:contents">' + (careProfile.clMeds || []).map((m, i) =>
+      `<button class="med-type-btn${i === 0 ? ' active' : ''}" data-med="${escCP(m.name)}" onclick="setCLMedType(this.dataset.med,this)"${m.danger ? ' style="border-color:rgba(255,82,82,0.5)"' : ''}>${escCP(m.label)}</button>`
+    ).join('') + '</span>';
+    const first = (careProfile.clMeds || [])[0];
+    selectedCLMedName = first ? first.name : 'other';
+    const other = document.getElementById('clmed-other-btn');
+    if (!first && other) { other.classList.add('active'); const o = document.getElementById('clmed-name-other'); if (o) o.style.display = 'block'; }
+  }
+  const ref = document.getElementById('cl-meds-ref-body');
+  if (ref && careProfile.medRefHtml) { ref.style.color = ''; ref.innerHTML = careProfile.medRefHtml; }
+  const warn = document.getElementById('cl-warnings-body');
+  if (warn && careProfile.warningsHtml) { warn.style.color = ''; warn.innerHTML = careProfile.warningsHtml; }
+  // Let the help bot answer to the child's name
+  const about = BOT_KB.find(e => e.id === 'about-child');
+  if (about && nm && !about.k.includes(nm.toLowerCase())) about.k.push(nm.toLowerCase());
+}
+
 async function onUserLogin(user) {
   currentUser = user;
   const isAdmin = ADMIN_EMAILS.includes(user.email);
@@ -3204,6 +3166,7 @@ async function showAppScreen() {
   document.getElementById('user-welcome').textContent = 'Welcome back, ' + name.split(' ')[0] + '! 👋';
 
   await loadRooms();
+  await loadCareProfile(isAdmin);
   applyRestoredShiftUI();
   loadNotes();
   loadSupplies();
@@ -3469,7 +3432,7 @@ function onRoomChange() {
   }
   sheetsOverdue = false;
   renderTasks();
-  if (selectedRoom?.id === 'azlans-room') checkSheetsDue();
+  if (selectedRoom?.id === (careProfile.childRoomId || 'child-room')) checkSheetsDue();
 }
 
 function scrollToSection(id) {
@@ -3509,7 +3472,7 @@ async function checkSheetsDue() {
     const facility = currentData?.facility || FACILITY;
     const relevant = snap.docs
       .map(d => d.data())
-      .filter(s => s.facility === facility && s.roomId === 'azlans-room' && dates.includes(s.date));
+      .filter(s => s.facility === facility && s.roomId === (careProfile.childRoomId || 'child-room') && dates.includes(s.date));
     const wasDone = relevant.some(s =>
       (s.tasks || []).some(t => t.name === 'Change sheets' && t.status === 'yes')
     );
@@ -5098,36 +5061,36 @@ const BOT_KB = [
     a:`**Pet Care** is a room in the Upstairs checklist 🐾. Tasks cover feeding and watering all animals:\n• Parakeets 🦜 · Pigeons 🕊️ · Tortoise 🐢 · Coco 🐕 · Doves\n\nComplete these tasks every shift.` },
 
   { k:['medication','medicine','dose','meds','pill','log med'],
-    a:`To log a medication given to Azlan, use the **Medication Log** section in the app (visible in the checklist tab). Enter the medication name, dose, and any notes.\n\nFor Azlan's specific medications and schedule, please ask your admin — this is kept private and shared during onboarding.` },
+    a:`To log a medication given to the child, use the **Medication Log** section in the app (visible in the checklist tab). Enter the medication name, dose, and any notes.\n\nFor the child's specific medications and schedule, please ask your admin — this is kept private and shared during onboarding.` },
 
   { k:['incident','log incident','poop','accident','fall','hurt'],
     a:`To log an incident:\n1. Find **Incidents Log** in the checklist tab\n2. Select type: 💩 Poop · 💧 Accident · 📌 Other\n3. Add a note about what happened\n4. Tap **Log Incident**\n\nAlways log every incident — this data is reviewed by admin.` },
 
   { k:['food log','log food','log meal','meal','lunch','dinner','breakfast','snack','log eating'],
-    a:`Use **Azlan's Food Log** in the checklist tab. Enter the meal name, quantity, and any notes. This helps admin track Azlan's nutrition and eating patterns.` },
+    a:`Use the **Food Log** in the checklist tab. Enter the meal name, quantity, and any notes. This helps admin track the child's nutrition and eating patterns.` },
 
   { k:['upstairs','downstairs','floor','which floor','what rooms','list of rooms'],
-    a:`**Upstairs rooms:** Azlan's Room 🛏️ · Azlan's Bathroom 🛁 · Asad's Room 🛏️ · Asad's Bathroom 🛁 · Hallways Upstairs 🚪 · Pet Care 🐾\n\n**Downstairs rooms:** Hallways 🚪 · Stairs 🪜 · Study Room 📚 · Living Room 🛋️ · Dining Area 🍽️ · Kitchen 🍳 · Office 💼 · Bathroom 🛁 · Final Checks ✅` },
+    a:`**Upstairs rooms:** Child's Room 🛏️ · Child's Bathroom 🛁 · Parent's Room 🛏️ · Parent's Bathroom 🛁 · Hallways Upstairs 🚪 · Pet Care 🐾\n\n**Downstairs rooms:** Hallways 🚪 · Stairs 🪜 · Study Room 📚 · Living Room 🛋️ · Dining Area 🍽️ · Kitchen 🍳 · Office 💼 · Bathroom 🛁 · Final Checks ✅` },
 
   { k:['daily report','weekly report','analytics','history','past shifts','report tab'],
     a:`**Reports** are in the 📅 Daily and 📊 Weekly tabs (admin only).\n\n• Daily: use ◀ ▶ arrows to browse any past date — shows all submitted rooms and any rooms that were missed\n• Weekly: shows a completion summary per staff member` },
 
-  // ── ABOUT AZLAN (admin: fill these in) ──
-  { k:['azlan','who is azlan','about azlan','tell me about azlan'],
-    a:`Azlan is the child in your care at the GRSCorp household. Detailed information about Azlan's background, personality, and needs is shared during your in-person onboarding by your admin. Please reach out to admin directly if you haven't received this.` },
+  // ── ABOUT THE CHILD (name comes from the private care profile) ──
+  { id:'about-child', k:['about the child','who is the child','tell me about the child'],
+    a:`This is the child in your care at the GRSCorp household. Detailed information about the child's background, personality, and needs is shared during your in-person onboarding by your admin. Please reach out to admin directly if you haven't received this.` },
 
   { k:['routine','schedule','daily routine','bedtime','wake up','sleep time','nap time','morning routine'],
-    a:`Azlan's daily routine details — wake time, meal times, activity schedule, and bedtime — are provided by admin during onboarding. Please ask your admin before your first shift if you haven't received the routine guide.` },
+    a:`The child's daily routine details — wake time, meal times, activity schedule, and bedtime — are provided by admin during onboarding. Please ask your admin before your first shift if you haven't received the routine guide.` },
 
   { k:['allerg','dietary','diet','cannot eat',"can't eat",'avoid food','food restriction'],
-    a:`⚠️ Azlan's dietary restrictions and allergies are important safety information. Please confirm these with your admin before preparing any food. **When in doubt, do not feed Azlan anything without checking first.**` },
+    a:`⚠️ The child's dietary restrictions and allergies are important safety information. Please confirm these with your admin before preparing any food. **When in doubt, do not feed the child anything without checking first.**` },
 
-  { k:['communication','talk to azlan','speak','language','verbal','nonverbal','interact'],
-    a:`Information about how to communicate with Azlan — including any speech, AAC devices, or behavioural strategies — is covered during onboarding. Please ask your admin for a communication guide before your first shift.` },
+  { k:['communication','talk to the child','speak','language','verbal','nonverbal','interact'],
+    a:`Information about how to communicate with the child — including any speech, AAC devices, or behavioural strategies — is covered during onboarding. Please ask your admin for a communication guide before your first shift.` },
 
   // ── EMERGENCY ──
   { k:['emergency','911','ambulance','hospital','medical emergency','call for help','life threatening','not breathing','unconscious'],
-    a:`🚨 **EMERGENCY STEPS:**\n1. **Call 911 immediately** for any life-threatening situation\n2. Stay with Azlan — keep them calm and safe\n3. Call admin right away\n4. Log the incident in the app after the situation is stable\n\nEmergency contact numbers are provided during onboarding — keep them saved in your phone.` },
+    a:`🚨 **EMERGENCY STEPS:**\n1. **Call 911 immediately** for any life-threatening situation\n2. Stay with the child — keep them calm and safe\n3. Call admin right away\n4. Log the incident in the app after the situation is stable\n\nEmergency contact numbers are provided during onboarding — keep them saved in your phone.` },
 
   { k:['emergency contact','who to call','contact number','admin number','phone number'],
     a:`Emergency contact numbers are provided by admin during onboarding. If you don't have them yet, ask admin before your first shift. Always call 911 first in a life-threatening situation.` },
@@ -5143,7 +5106,7 @@ const BOT_KB = [
     a:`For urgent issues, call admin directly (number given during onboarding). For non-urgent questions, post a Note in the app — admin checks notes regularly. You can also mark notes 🚨 Critical if you need a faster response.` },
 
   { k:['new','first shift','first day','just started','onboarding','getting started'],
-    a:`Welcome! Here's how to get started:\n1. Select your shift at the top of the checklist tab\n2. Work through each room and mark tasks\n3. Use Notes for anything important\n4. Submit each room when done\n\nCheck the Team Guide and ask your admin for Azlan's personal care details before your first shift. Don't hesitate to ask questions! 👋` },
+    a:`Welcome! Here's how to get started:\n1. Select your shift at the top of the checklist tab\n2. Work through each room and mark tasks\n3. Use Notes for anything important\n4. Submit each room when done\n\nCheck the Team Guide and ask your admin for the child's personal care details before your first shift. Don't hesitate to ask questions! 👋` },
 ];
 
 // ── AI CONFIGURATION ──────────────────────────────────────────────────────────
@@ -5151,7 +5114,7 @@ const BOT_KB = [
 // Leave empty to use the keyword fallback below.
 const BOT_AI_ENDPOINT = 'https://grscorp-nanny-ai-func-ddaudkbybphag6df.westus3-01.azurewebsites.net/api/chat';
 
-const BOT_WELCOME = `👋 Hi! I'm **Spectra**, your Autism Care Companion.\n\nI can help with:\n• How to use the app\n• Azlan's routines & care\n• House rules & what to expect\n• Emergency steps\n\nWhat would you like to know?`;
+const BOT_WELCOME = `👋 Hi! I'm **Spectra**, your Autism Care Companion.\n\nI can help with:\n• How to use the app\n• Routines & care\n• House rules & what to expect\n• Emergency steps\n\nWhat would you like to know?`;
 
 let botOpen     = false;
 let botGreeted  = false;
@@ -5198,7 +5161,7 @@ async function sendBotMessage() {
       const res = await fetch(BOT_AI_ENDPOINT, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages: botHistory, mode: 'nanny', logContext: spectraContextText || '' })
+        body: JSON.stringify({ messages: botHistory, mode: 'nanny', logContext: spectraContextText || '', careContext: careProfile.aiNotes || '' })
       });
       const data = await res.json();
       reply = data.reply || data.error || "I couldn't get a response — please try again.";
@@ -5624,9 +5587,8 @@ function voiceParse(t) {
 
   // ── Medication ───────────────────────────────────────────
   const medMap = [
+    ...(careProfile.voiceMeds || []),
     { keys: ['magnesium', 'mag supplement', 'mag vitamin'], name: 'Magnesium 400 MG', icon: '🧲' },
-    { keys: ['clonidine', 'clonodine', 'clono', 'clonadin'], name: 'Clonodine HCL ER .1 MG', icon: '🌙' },
-    { keys: ['vraylar', 'vralar', 'vrarlay', 'braylar'], name: 'Vraylar 2 MG Cap', icon: '✨' },
     { keys: ['krill oil', 'krill'], name: 'Krill Oil', icon: '🐟' },
     { keys: ['fiber supplement', 'fiber sup', 'fiber'], name: 'Fiber Sup', icon: '🌾' },
     { keys: ['vitamin d', 'vitamin d3', 'vit d'], name: 'Vitamin D', icon: '🌞' },
@@ -5893,16 +5855,17 @@ function jumpToHistoryDate(date) {
   window.scrollTo(0, 0);
 }
 
+// Real values live in Firestore (facilities/<facility>.careSettings), loaded after sign-in.
 let careSettings = {
-  weightKg: 56.6, heightCm: 150, calorieGoal: 1800, proteinGoalG: 54,
+  weightKg: null, heightCm: null, calorieGoal: 1800, proteinGoalG: 54,
   fluidGoalML: null, maxBolusMl: 300, minFormulaML: null,
-  feedingAccess: 'PEG', sodiumLimitMg: 1800,
+  feedingAccess: 'NG', sodiumLimitMg: 1800,
   feedRateMlHr: 150, feedIntervalHrs: 4
 };
 let careDate = localDateStr();
 let careLogLoadedDate = null; // tracks which date is currently in memory
 let clFoodEntries = [], clFeedEntries = [], clGlucoseEntries = [], clFluidEntries = [], clUrineEntries = [], clVomitEntries = [], clMedEntries = [], clVitalsEntries = [];
-let selectedCLMedName = 'Famotidine 20 MG';
+let selectedCLMedName = 'other';
 
 async function loadCareLog() {
   if (!careDate) careDate = localDateStr();
@@ -6794,8 +6757,8 @@ function cmToFtIn(cm) {
 function renderNutritionRef() {
   const el = document.getElementById('cl-ref-panel');
   if (!el) return;
-  const w = careSettings.weightKg || 56.6;
-  const hCm = careSettings.heightCm || 150;
+  const w = careSettings.weightKg || 40;
+  const hCm = careSettings.heightCm || 140;
   const hM = hCm / 100;
   const bmi = (w / (hM * hM)).toFixed(1);
   // WHO REE male 10–18: 17.5W + 651

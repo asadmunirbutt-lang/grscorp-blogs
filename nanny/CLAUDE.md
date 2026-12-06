@@ -48,10 +48,10 @@ Single-file app: `/home/user/grscorp-blogs/nanny/index.html` (HTML + CSS + JS, n
 17 rooms split into two floors:
 
 **Upstairs** (floor: 'upstairs'):
-1. Azlan's Room
-2. Azlan's Bathroom
-3. Asad's Room
-4. Asad's Bathroom
+1. Child's Room
+2. Child's Bathroom
+3. Parent's Room
+4. Parent's Bathroom
 5. Hallways Upstairs
 6. Pet Care 🐾 ← pets live here, NOT a separate floor
 
@@ -188,3 +188,7 @@ Animated rainbow shimmer used on: app name, progress bar, submit button, admin h
 2. `needsReset` in `loadRooms()` checks for missing `floor` field OR `floor === 'pets'` to force Firestore data migration
 3. Firestore queries must NOT combine `.where('facility')` + `.orderBy('timestamp')` — no compound index exists; filter facility client-side instead
 4. `populateRoomSel` and `populateAdminRoomSel` both use groups: `[['upstairs','🔼 Upstairs'],['downstairs','🔽 Downstairs']]` only
+
+## Private care details
+
+Never put the child's name, medications, diagnoses, care plan, hospital details or room names tied to the family in this public repo. They live in Firestore at `facilities/grscorp.careProfile` (childName, childRoomId, clMeds, medRefHtml, warningsHtml, voiceMeds, aiNotes) and `careSettings`, and load only after sign-in. The AI chat gets them from the app as `careContext`.

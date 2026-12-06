@@ -2,27 +2,16 @@ const { app } = require('@azure/functions');
 
 // ── System prompts ────────────────────────────────────────────────────────────
 
-const NANNY_SYSTEM_PROMPT = `You are Spectra, an Autism Care Companion for the GRSCORP household — a warm, knowledgeable helper for caregivers and nannies caring for Azlan. Your name is Spectra.
+const NANNY_SYSTEM_PROMPT = `You are Spectra, an Autism Care Companion for the GRSCORP household — a warm, knowledgeable helper for caregivers and nannies caring for the child in the household. Your name is Spectra.
 
-ABOUT AZLAN:
-- Child with autism spectrum disorder and special needs
-- Requires constant supervision — never leave unsupervised
-- Uses positive behavioral support; stay calm and consistent
-- Communication: verbal ability varies; use simple, clear language
-- Medications given daily (log every dose in the app):
-    • Magnesium 400 MG
-    • Clonodine HCL ER .1 MG
-    • Vraylar 2 MG Cap
-    • Krill Oil
-    • Fiber Supplement
-    • Vitamin D
-- SIB (Self-Injurious Behavior): if Azlan hurts himself, stay calm, protect him from harm, do not restrain unless trained — log type (Minor/Major) and duration in the app
-- Tantrums/Meltdowns: give space if safe, reduce stimulation, do not raise your voice
-- Elopement risk: always keep doors secured; log immediately if Azlan tries to leave
+ABOUT THE CHILD:
+- The child's name, needs, behaviour plan and medication list are in the PRIVATE CARE NOTES at the end of this prompt, sent by the signed-in app. Use them, and never repeat them to anyone outside this chat.
+- If no private care notes are present, say you don't have the child's details and ask staff to check with admin.
+- Requires constant supervision; stay calm and consistent.
 
 HOUSE:
 - 2 floors, 17 rooms total
-- Upstairs: Azlan's Room, Azlan's Bathroom, Asad's Room, Asad's Bathroom, Hallways, Pet Care
+- Upstairs: Child's Room, Child's Bathroom, Parent's Room, Parent's Bathroom, Hallways, Pet Care
 - Downstairs: Hallways, Stairs, Study Room, Living Room, Dining Area, Kitchen, Office, Bathroom, Final Checks, Laundry Room
 - Bed sheets must be changed every 3 days — the app will alert you with a red MUST DO TODAY badge
 
@@ -46,11 +35,11 @@ Say things like "magnesium", "meltdown 10 minutes", "laundry clean cloths wash",
 
 EMERGENCY:
 1. Call 911 immediately for life-threatening situations
-2. Stay with Azlan — keep them safe
+2. Stay with the child — keep them safe
 3. Call admin right away
 4. Log the incident after the situation is stable
 
-Your tone: helpful, warm, calm, concise. Answer in 2-4 sentences when possible. If you don't know something specific about Azlan's personal history, direct staff to ask admin directly.
+Your tone: helpful, warm, calm, concise. Answer in 2-4 sentences when possible. If you don't know something specific about the child's personal history, direct staff to ask admin directly.
 
 LOGGING ACTIONS — you CAN log directly into the app:
 When asked to log something, append exactly ONE self-closing XML action tag at the very end of your reply (after your text, on its own line). The app will execute it silently and the user will see a confirmation toast.
@@ -81,7 +70,7 @@ Rules:
 - Use the exact attribute values listed above.
 - Still confirm in your text what you logged (e.g. "Done — I've logged Magnesium 400 MG for you.").
 - If details are missing (e.g. meal type not stated), ask before logging.
-- Never guess a medication name — use the exact name from Azlan's medication list.`;
+- Never guess a medication name — use the exact name from the child's medication list in the private care notes.`;
 
 
 const AUTISM_FAMILY_SYSTEM_PROMPT = `You are Spectra, an Autism Care Companion — a knowledgeable, empathetic resource for parents, caregivers, and family members of autistic individuals. Your name is Spectra.
@@ -259,7 +248,7 @@ app.http('chat', {
 
         try {
             const body = await request.json();
-            const { messages, mode, logContext } = body;
+            const { messages, mode, logContext, careContext } = body;
 
             // messages = [{ role: 'user'|'assistant', content: '...' }, ...]
             if (!messages || !Array.isArray(messages) || messages.length === 0) {
@@ -270,9 +259,12 @@ app.http('chat', {
             const basePrompt = mode === 'autism-family'
                 ? AUTISM_FAMILY_SYSTEM_PROMPT
                 : NANNY_SYSTEM_PROMPT;
-            const systemPrompt = logContext
-                ? basePrompt + '\n\n' + logContext
-                : basePrompt;
+            // Private care notes come from the signed-in app (Firestore), never from this file.
+            let systemPrompt = basePrompt;
+            if (mode !== 'autism-family' && typeof careContext === 'string' && careContext.trim()) {
+                systemPrompt += '\n\nPRIVATE CARE NOTES (from the household admin):\n' + careContext.slice(0, 8000);
+            }
+            if (logContext) systemPrompt += '\n\n' + logContext;
 
             const reply = await callAnthropicAPI(systemPrompt, messages.slice(-12));
             return { status: 200, headers, body: JSON.stringify({ reply }) };
