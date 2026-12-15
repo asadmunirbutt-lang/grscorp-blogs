@@ -1984,6 +1984,9 @@
           <button class="sign-out-btn" onclick="doLogout()">Sign Out</button>
         </div>
 
+        <!-- Person schedule card (populated by renderPersonSchedule()) -->
+        <div id="person-schedule-card"></div>
+
         <!-- Shift groups -->
         <div class="shift-label-row">
           <span class="field-label">Select Your Shift</span>
@@ -2088,21 +2091,26 @@
               </div>
             </div>
             <div class="laundry-controls" id="food-controls" style="display:none">
-              <div class="input-row">
-                <div class="fg" style="margin-bottom:0">
-                  <select id="food-meal" class="fg-select">
-                    <option value="">— Select meal —</option>
-                    <option value="Noodles">🍜 Noodles</option>
-                    <option value="Nuggets">🍗 Nuggets</option>
-                    <option value="Fries">🍟 Fries</option>
-                    <option value="Chocolate Toast">🍞 Chocolate Toast</option>
-                    <option value="Snacks">🍪 Snacks</option>
+              <div class="input-row" style="margin-bottom:8px;flex-wrap:wrap;gap:6px">
+                <div class="fg" style="margin-bottom:0;flex:2;min-width:140px">
+                  <select id="food-item-sel" class="fg-select" onchange="foodSelChanged()">
+                    <option value="">— Select food item —</option>
                   </select>
                 </div>
-                <div class="fg qty-f" style="margin-bottom:0"><input type="number" id="food-qty" placeholder="Qty" min="1" value="1" class="fg-input"></div>
+                <div class="fg" style="margin-bottom:0;width:70px">
+                  <input type="number" id="food-qty-new" placeholder="Qty" min="0.5" step="0.5" value="1" class="fg-input">
+                </div>
+                <div class="fg" style="margin-bottom:0;width:70px">
+                  <select id="food-pct-new" class="fg-select">
+                    <option value="100">100%</option>
+                    <option value="75">75%</option>
+                    <option value="50">50%</option>
+                    <option value="25">25%</option>
+                  </select>
+                </div>
               </div>
-              <input type="text" id="food-notes" placeholder="Notes (e.g. snacks, extras…)" class="fg-input" style="width:100%;margin:8px 0">
-              <button class="ltype-btn" style="width:100%;justify-content:center;color:#ff4081;border-color:rgba(255,64,129,0.4);margin-bottom:4px" onclick="logFood()">🍽️ Log Meal</button>
+              <input type="text" id="food-notes-new" placeholder="Notes (optional)" class="fg-input" style="width:100%;margin-bottom:8px">
+              <button class="ltype-btn" style="width:100%;justify-content:center;color:#ff4081;border-color:rgba(255,64,129,0.4);margin-bottom:4px" onclick="logFoodNew()">🍽️ Log Meal</button>
             </div>
             <div class="laundry-hist-panel" id="food-hist-panel" style="display:none">
               <div id="food-log-list"></div>
@@ -2264,6 +2272,15 @@
           <div class="fg">
             <label>Facility</label>
             <select id="ns-facility"><option value="grscorp">GRSCORP Household</option></select>
+          </div>
+          <div class="fg">
+            <label>Person (optional — assigns daily schedule)</label>
+            <select id="ns-person" class="fg-select">
+              <option value="">— optional —</option>
+              <option value="karishma">Karishma</option>
+              <option value="sierra">Sierra</option>
+              <option value="madison">Madison</option>
+            </select>
           </div>
           <button class="btn btn-primary btn-block" onclick="createStaff()">Create Staff Account</button>
           <div id="ns-msg" style="margin-top:10px;font-size:0.82rem;display:none"></div>
@@ -3171,6 +3188,8 @@ async function showAppScreen() {
   loadSupplies();
   loadLaundryLog();
   loadFoodLog();
+  populateFoodLogDropdown();
+  renderPersonSchedule();
   loadSib();
   voiceShowFab();
   loadCriticalBanners();
@@ -4169,31 +4188,73 @@ async function deleteFoodEntry(id) {
 // ================================================================
 //  FOOD LOG
 // ================================================================
-async function logFood() {
-  const meal  = document.getElementById('food-meal').value;
-  const qty   = parseInt(document.getElementById('food-qty').value) || 1;
-  const notes = document.getElementById('food-notes').value.trim();
-  if (!meal) { showToast('Select a meal first', true); return; }
+function foodSelChanged() {} // no-op
+
+async function logFoodNew() {
+  const itemName = document.getElementById('food-item-sel').value;
+  const qty      = parseFloat(document.getElementById('food-qty-new').value) || 1;
+  const pct      = parseInt(document.getElementById('food-pct-new').value) || 100;
+  const notes    = document.getElementById('food-notes-new').value.trim();
+  if (!itemName) { showToast('Select a food item first', true); return; }
+
+  const lib   = FOOD_LIBRARY.find(f => f.name === itemName) || {};
+  const now   = new Date();
+  const time  = now.toTimeString().slice(0, 5);
+  const today = localDateStr();
+
+  const foodlogEntry = {
+    meal: itemName, qty, notes: notes || null,
+    who: currentData?.name || currentUser?.email || 'staff',
+    userName: currentData?.name || currentUser?.email || 'staff',
+    userId: currentUser?.uid || '',
+    facility: currentData?.facility || FACILITY,
+    date: today,
+    timestamp: firebase.firestore.FieldValue.serverTimestamp()
+  };
+  const careEntry = {
+    facility: FACILITY, date: today,
+    item: itemName, amount: qty, pctEaten: pct, time,
+    kcal:    (lib.kcal    || 0) * qty * pct / 100,
+    protein: (lib.protein || 0) * qty * pct / 100,
+    fat:     (lib.fat     || 0) * qty * pct / 100,
+    sodium:  (lib.sodium  || 0) * qty * pct / 100,
+    unit:    lib.unit || '',
+    loggedBy: currentData?.name || currentUser?.email || 'staff',
+    timestamp: firebase.firestore.FieldValue.serverTimestamp()
+  };
+
   try {
-    await db.collection('foodlog').add({
-      meal, qty, notes: notes || null,
-      userId:   currentUser.uid,
-      userName: currentData?.name || currentUser.email,
-      facility: currentData?.facility || FACILITY,
-      date:     localDateStr(),
-      timestamp: firebase.firestore.FieldValue.serverTimestamp()
-    });
-    document.getElementById('food-meal').value  = '';
-    document.getElementById('food-qty').value   = 1;
-    document.getElementById('food-notes').value = '';
+    await Promise.all([
+      db.collection('foodlog').add(foodlogEntry),
+      db.collection('care_food').add(careEntry)
+    ]);
+
+    document.getElementById('food-item-sel').value  = '';
+    document.getElementById('food-qty-new').value   = '1';
+    document.getElementById('food-pct-new').value   = '100';
+    document.getElementById('food-notes-new').value = '';
     showToast('🍽️ Meal logged');
+
     const fControls = document.getElementById('food-controls');
     const fBtn      = document.getElementById('food-log-toggle');
     if (fControls) fControls.style.display = 'none';
     if (fBtn) fBtn.classList.remove('active');
+
     loadFoodLog();
+
+    // If care log is open on today's date, push entry into memory and re-render
+    if (typeof clFoodEntries !== 'undefined' && careDate === today) {
+      clFoodEntries.push({ id: '_pending_' + Date.now(), ...careEntry });
+      clFoodEntries.sort((a,b) => (a.time||'').localeCompare(b.time||''));
+      if (typeof renderCLFood    === 'function') renderCLFood();
+      if (typeof renderCLSummary === 'function') renderCLSummary();
+      if (typeof updateNextFeedBanner === 'function') updateNextFeedBanner();
+    }
   } catch (e) { showToast(e.message, true); }
 }
+
+// kept for backward compat (old entries in localStorage etc.)
+async function logFood() { logFoodNew(); }
 
 async function loadFoodLog() {
   const list = document.getElementById('food-log-list');
@@ -4525,16 +4586,38 @@ async function loadStaffList() {
       .where('facility', '==', currentData?.facility || FACILITY).get();
     list.innerHTML = '';
     if (snap.empty) { list.innerHTML = '<div class="empty-state">No staff added yet.</div>'; return; }
+
+    // Also fetch user docs to get person field (keyed by uid)
+    const userDocs = {};
+    await Promise.all(snap.docs.map(async doc => {
+      const uid = doc.data().uid;
+      if (uid) {
+        const usnap = await db.collection('users').doc(uid).get();
+        if (usnap.exists) userDocs[uid] = usnap.data();
+      }
+    }));
+
     snap.docs.forEach(doc => {
-      const d  = doc.data();
-      const el = document.createElement('div');
+      const d   = doc.data();
+      const uid = d.uid || '';
+      const userData = userDocs[uid] || {};
+      const el  = document.createElement('div');
       el.className = 'staff-card';
       const roleCls = d.role === 'admin' ? 'role-admin' : 'role-caretaker';
+      const curPerson = userData.person || '';
       el.innerHTML = `
         <div class="staff-details">
           <div class="staff-name">${d.name}</div>
           <div class="staff-meta">${d.email}</div>
           <span class="staff-role-badge ${roleCls}">${(d.role||'').toUpperCase()}</span>
+          ${uid ? `<div style="margin-top:6px">
+            <select onchange="setStaffPerson('${uid}', this.value)" style="font-size:0.75rem;padding:3px 6px;border-radius:6px;background:var(--card2);border:1px solid var(--border);color:var(--text)">
+              <option value="">— assign person —</option>
+              <option value="karishma" ${curPerson==='karishma'?'selected':''}>Karishma</option>
+              <option value="sierra"   ${curPerson==='sierra'  ?'selected':''}>Sierra</option>
+              <option value="madison"  ${curPerson==='madison' ?'selected':''}>Madison</option>
+            </select>
+          </div>` : ''}
         </div>
         <button class="btn btn-danger btn-sm" onclick="deleteStaff('${doc.id}','${d.name}')">Remove</button>`;
       list.appendChild(el);
@@ -4550,6 +4633,7 @@ async function createStaff() {
   const role     = document.getElementById('ns-role').value;
   const tmpPwd   = document.getElementById('ns-pwd').value;
   const facility = document.getElementById('ns-facility').value;
+  const person   = document.getElementById('ns-person')?.value || null;
   const msgEl    = document.getElementById('ns-msg');
 
   if (!email || !name || !tmpPwd) { showMsg(msgEl, 'Fill in email, name, and temporary password.', true); return; }
@@ -4561,20 +4645,20 @@ async function createStaff() {
     const cred    = await secAuth.createUserWithEmailAndPassword(email, tmpPwd);
     const uid     = cred.user.uid;
 
+    const userDoc = { email, name, role, facility, createdAt: firebase.firestore.FieldValue.serverTimestamp(), createdBy: currentUser.uid };
+    if (person) userDoc.person = person;
+
     const batch = db.batch();
-    batch.set(db.collection('users').doc(uid), {
-      email, name, role, facility,
-      createdAt: firebase.firestore.FieldValue.serverTimestamp(),
-      createdBy: currentUser.uid
-    });
+    batch.set(db.collection('users').doc(uid), userDoc);
     batch.set(db.collection('staff').doc(), { email, name, role, facility, uid, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
     await batch.commit();
     await secAuth.signOut();
 
     showMsg(msgEl, `✅ Created! Share temp password: ${tmpPwd}`, false);
-    document.getElementById('ns-email').value = '';
-    document.getElementById('ns-name').value  = '';
-    document.getElementById('ns-pwd').value   = '';
+    document.getElementById('ns-email').value  = '';
+    document.getElementById('ns-name').value   = '';
+    document.getElementById('ns-pwd').value    = '';
+    if (document.getElementById('ns-person')) document.getElementById('ns-person').value = '';
     loadStaffList();
   } catch (e) { showMsg(msgEl, 'Error: ' + e.message, true); }
 }
@@ -5718,6 +5802,151 @@ const FOOD_LIBRARY = [
   { name: "Cheetos Crunchy (large bag / 1 oz serving)", unit: "serving", kcal: 160, protein: 2, fat: 10, carbs: 15, sodium: 230 },
   { name: "Cheetos Flamin' Hot Crunchy (large bag / 1 oz serving)", unit: "serving", kcal: 160, protein: 2, fat: 10, carbs: 15, sodium: 250 },
 ];
+
+// ── Person schedules (from household checklist) ─────────────────
+const PERSON_SCHEDULES = {
+  karishma: {
+    offDays: [1, 2],
+    schedule: {
+      3: { label: 'Wed · 7 AM – 7 PM', tasks: [
+        'Azlan: you have him all day, including routine, food and meals. Log his meals and incidents as they happen.',
+        'Wake, hygiene, dressing, breakfast for Azlan.',
+        'Clean the rooms you can while Azlan is in a session or settled. Check each room first.',
+        'Final Checks: food supplies, at least 5 filled water bottles.',
+        'From 5 PM, Sierra is on. You have Azlan; she cleans.',
+        'Clothing and shoes outside: pick up.',
+        'Clock out at 7 PM.',
+      ]},
+      4: { label: 'Thu · 7 AM – 7 PM', tasks: ['Same as Wednesday — Azlan all day, clean rooms when he is settled, Final Checks by end of shift.'] },
+      5: { label: 'Fri · 7 AM – 7 PM', tasks: [
+        'Azlan: you take him in the morning. From 3 PM, Madison is on and has more of his time.',
+        'Clean the rooms Madison is not cleaning. Check each room first.',
+        'Final Checks: food supplies, water bottles.',
+        'Clothing and shoes outside: pick up.',
+      ]},
+      6: { label: 'Sat · 7 AM – 7 PM', tasks: [
+        'Azlan: you take him before 9 AM. From 9 AM, Madison is on and has more of his time.',
+        'Clean the rooms Madison is not cleaning. Check each room first.',
+        'Final Checks: food supplies, water bottles.',
+        'Clothing and shoes outside: pick up.',
+      ]},
+      0: { label: 'Sun · 7 AM – 7 PM', tasks: ['Same as Saturday — Azlan before 9 AM, Madison takes over, clean remaining rooms, Final Checks.'] },
+    }
+  },
+  sierra: {
+    offDays: [0, 6],
+    schedule: {
+      1: { label: 'Mon · 8 AM – 4 PM', tasks: [
+        '8–10 AM, alone with Azlan: Azlan first (wake, dress, breakfast, routine).',
+        "After Azlan, clean upstairs first: Asad's Room, Asad's Bathroom, Guest Room, Office, Study Room, Child's Room, Child's Bathroom, Hallways Upstairs, Stairs.",
+        '10 AM–2 PM, Fatama (BT) is here: assist Azlan with the BT. Clean the rest of the house when not needed.',
+        '2–4 PM, Shelby (BT) is here: assist Azlan with the BT. Clean the rest of the house.',
+        'Deep clean: move furniture, clean behind and under it.',
+        'Garage (weekly, Monday): organize clothing, shoes and everything when Azlan is with the BT.',
+        'Downstairs: Living Room, Dining Area, Kitchen, Hallways Downstairs, Downstairs Bathroom, Pet Care, Final Checks.',
+        'Clothing and shoes outside: pick up.',
+        'Clock in and out in the AIMS app.',
+      ]},
+      2: { label: 'Tue · 8 AM – 4 PM', tasks: [
+        'Same as Monday, except no garage. Deep clean upstairs first, then downstairs.',
+        'Clock in and out in the AIMS app.',
+      ]},
+      3: { label: 'Wed · 5 PM – 10 PM', tasks: [
+        'Asad takes care of Azlan. You keep an eye on him and do not take over his care.',
+        'Until 7 PM, Karishma is also on. She has Azlan; you clean.',
+        'Deep clean the rooms assigned in the nanny app.',
+        'Clean the rooms that are not already clean. Check each room first.',
+        'Take your break when a BT is in the house, if one is.',
+        'Clothing and shoes outside: pick up.',
+        'Clock in and out in the AIMS app.',
+      ]},
+      4: { label: 'Thu · 5 PM – 10 PM', tasks: ['Same as Wednesday.', 'Clock in and out in the AIMS app.'] },
+      5: { label: 'Fri · 5 PM – 10 PM', tasks: [
+        'Madison is on and has more of Azlan\'s time than you while you overlap. You clean.',
+        'Deep clean the rooms assigned in the nanny app.',
+        'Clean the rooms that are not already clean. Check each room first.',
+        'Clothing and shoes outside: pick up.',
+        'Clock in and out in the AIMS app.',
+      ]},
+    }
+  },
+  madison: {
+    offDays: [3, 4],
+    schedule: {
+      1: { label: 'Mon · 4 PM – 10 PM', tasks: [
+        'Clock in at 4 PM, after Sierra leaves.',
+        'Azlan: you have him, including routine and the evening schedule. Azlan comes first.',
+        'After Azlan is settled, clean the rooms that are not already clean. Check each room first.',
+        'Laundry Log: every load, wash, dryer and fold.',
+        'Supplies list: check before you leave and add anything low.',
+        'Clothing and shoes outside: pick up.',
+        'Clock out at 10 PM.',
+      ]},
+      2: { label: 'Tue · 4 PM – 10 PM', tasks: ['Same as Monday.'] },
+      5: { label: 'Fri · 3 PM – 10 PM', tasks: [
+        'Karishma is on until 7 PM. You have more of Azlan\'s time than she does.',
+        'Azlan: 3–4:30 PM, then 5–10 PM (per roster).',
+        'Clean rooms not being cleaned by Sierra or Karishma. Check each room first.',
+        'Laundry Log: every load, wash, dryer and fold.',
+        'Supplies list: check before you leave.',
+        'Clothing and shoes outside: pick up.',
+        'Clock in and out in the AIMS app.',
+      ]},
+      6: { label: 'Sat · 9 AM – 6 PM', tasks: [
+        'Karishma is on. You have more of Azlan\'s time than she does.',
+        'Azlan: 9 AM–3 PM, then 3:30–6 PM (per roster).',
+        'Clean rooms not being cleaned by Karishma. Check each room first.',
+        'Laundry Log: every load, wash, dryer and fold.',
+        'Clothing and shoes outside: pick up.',
+        'Clock in and out in the AIMS app.',
+      ]},
+      0: { label: 'Sun · 9 AM – 6 PM', tasks: ['Same as Saturday.', 'Clock in and out in the AIMS app.'] },
+    }
+  }
+};
+
+function renderPersonSchedule() {
+  const card = document.getElementById('person-schedule-card');
+  if (!card) return;
+  const person = currentData?.person;
+  if (!person || currentData?.role === 'admin') { card.innerHTML = ''; return; }
+  const ps  = PERSON_SCHEDULES[person];
+  if (!ps) { card.innerHTML = ''; return; }
+  const dow  = new Date().getDay();
+  const name = person.charAt(0).toUpperCase() + person.slice(1);
+  if (ps.offDays.includes(dow)) {
+    card.innerHTML = `<div style="margin:0 0 14px;padding:10px 14px;background:rgba(255,140,0,0.08);border:1px solid rgba(255,140,0,0.3);border-radius:10px;font-size:0.85rem;color:var(--orange)">
+      🏖️ ${name} — you're off today. Select a shift below if you're covering.
+    </div>`;
+    return;
+  }
+  const sched = ps.schedule[dow];
+  if (!sched) { card.innerHTML = ''; return; }
+  card.innerHTML = `<div style="margin:0 0 14px;padding:12px 14px;background:rgba(0,229,160,0.08);border:1px solid rgba(0,229,160,0.25);border-radius:10px">
+    <div style="font-weight:700;font-size:0.88rem;color:var(--mint);margin-bottom:8px">📋 ${name} · ${sched.label}</div>
+    <ul style="margin:0;padding-left:18px;color:var(--text);font-size:0.82rem;line-height:1.6">
+      ${sched.tasks.map(t => `<li>${t}</li>`).join('')}
+    </ul>
+  </div>`;
+}
+
+async function setStaffPerson(uid, person) {
+  try {
+    await db.collection('users').doc(uid).set({ person: person || null }, { merge: true });
+    showToast(person ? `Assigned as ${person.charAt(0).toUpperCase() + person.slice(1)}` : 'Person cleared');
+  } catch(e) { showToast('Could not update: ' + e.message, true); }
+}
+
+function populateFoodLogDropdown() {
+  const sel = document.getElementById('food-item-sel');
+  if (!sel || sel.options.length > 1) return; // already populated
+  FOOD_LIBRARY.forEach(f => {
+    const opt = document.createElement('option');
+    opt.value = f.name;
+    opt.textContent = f.name;
+    sel.appendChild(opt);
+  });
+}
 
 function fmt12(t) {
   if (!t) return '';
