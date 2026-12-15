@@ -3161,14 +3161,11 @@ async function showAppScreen() {
   document.getElementById('weekly-tab').style.display = isAdmin ? 'flex' : 'none';
   document.getElementById('carelog-tab').style.display = isAdmin ? 'flex' : 'none';
   document.getElementById('shift-admin-badge').style.display = isAdmin ? 'inline-block' : 'none';
-  ['sec-incidents'].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) el.style.display = isAdmin ? 'block' : 'none';
-  });
-  ['qnav-incidents'].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) el.style.display = isAdmin ? 'inline-flex' : 'none';
-  });
+  // incidents visible to all logged-in users
+  const incEl = document.getElementById('sec-incidents');
+  if (incEl) incEl.style.display = 'block';
+  const qnavInc = document.getElementById('qnav-incidents');
+  if (qnavInc) qnavInc.style.display = 'inline-flex';
 
   const name     = currentData?.name || currentUser?.email || '';
   const initials = name.split(/\s+/).map(w => w[0]).join('').toUpperCase().slice(0, 2) || 'HN';
