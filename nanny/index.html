@@ -1663,6 +1663,217 @@
       display: none;
       margin-bottom: 6px;
     }
+/* ── Care Log ─────────────────────────── */
+.cl-top {
+  background: var(--surface);
+  border-bottom: 1px solid rgba(180,78,255,0.2);
+  padding: 14px 16px 10px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+.cl-title { font-weight: 700; font-size: 1rem; flex: 1; }
+.cl-date-row { display: flex; align-items: center; gap: 8px; }
+.cl-date-label { font-size: 0.88rem; color: var(--muted); min-width: 110px; text-align: center; }
+
+.cl-warning-banner {
+  background: rgba(255,82,82,0.15);
+  border-bottom: 2px solid var(--coral);
+  color: #ff8a8a;
+  font-size: 0.88rem;
+  font-weight: 600;
+  padding: 10px 16px;
+  line-height: 1.5;
+}
+
+.cl-summary-strip {
+  display: flex;
+  gap: 1px;
+  background: rgba(180,78,255,0.1);
+  border-bottom: 1px solid rgba(180,78,255,0.15);
+  flex-shrink: 0;
+}
+.cl-stat {
+  flex: 1;
+  text-align: center;
+  padding: 10px 4px;
+  background: var(--surface);
+}
+.cl-stat-val { font-size: 1.1rem; font-weight: 700; color: var(--mint); }
+.cl-stat-lbl { font-size: 0.68rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+
+.cl-calc-box {
+  background: rgba(41,121,255,0.08);
+  border-left: 3px solid var(--blue);
+  margin: 12px 14px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  line-height: 1.6;
+}
+.cl-calc-title { font-weight: 700; margin-bottom: 4px; color: var(--blue); font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.05em; }
+
+/* Sticky live gap bar */
+.cl-gap-bar {
+  position: sticky;
+  bottom: 0;
+  left: 0; right: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 16px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  transition: background 0.3s, box-shadow 0.3s;
+  box-shadow: 0 -2px 12px rgba(0,0,0,0.5);
+}
+.cl-gap-bar--idle {
+  background: rgba(30,24,70,0.95);
+  color: rgba(255,255,255,0.4);
+  font-weight: 400;
+}
+.cl-gap-bar--needed {
+  background: linear-gradient(90deg, rgba(41,121,255,0.22), rgba(0,188,212,0.18));
+  border-top: 2px solid var(--blue);
+  color: #fff;
+}
+.cl-gap-bar--done {
+  background: linear-gradient(90deg, rgba(0,229,160,0.18), rgba(0,188,212,0.12));
+  border-top: 2px solid var(--mint);
+  color: var(--mint);
+}
+.cl-gap-bar--warn {
+  background: linear-gradient(90deg, rgba(255,140,0,0.22), rgba(255,82,82,0.18));
+  border-top: 2px solid var(--orange);
+  color: var(--orange);
+}
+.cl-gap-bar .gap-ml { font-size: 1.15rem; color: var(--blue); }
+.cl-gap-bar--done .gap-ml { color: var(--mint); }
+.cl-gap-bar .gap-sep { opacity: 0.4; }
+@keyframes cl-gap-flash {
+  0%   { opacity: 1; }
+  30%  { opacity: 0.5; }
+  60%  { opacity: 1; }
+  80%  { opacity: 0.7; }
+  100% { opacity: 1; }
+}
+.cl-gap-bar--flash { animation: cl-gap-flash 0.45s ease; }
+
+.cl-ref-panel { margin: 0 14px 10px; border-radius: 8px; overflow: hidden; font-size: 0.82rem; border: 1px solid rgba(180,78,255,0.25); }
+.cl-ref-header { background: rgba(180,78,255,0.12); padding: 7px 12px; font-weight: 700; color: var(--lavender); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.cl-ref-note { font-weight: 400; text-transform: none; letter-spacing: 0; color: rgba(255,255,255,0.5); font-size: 0.75rem; }
+.cl-ref-grid { display: grid; grid-template-columns: 1fr 1fr; }
+.cl-ref-col { padding: 8px 10px; }
+.cl-ref-col:first-child { border-right: 1px solid rgba(180,78,255,0.15); }
+.cl-ref-col-hdr { font-weight: 700; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 6px; }
+.cl-ref-col.cl-ref-medical .cl-ref-col-hdr { color: var(--teal); }
+.cl-ref-col.cl-ref-dietitian .cl-ref-col-hdr { color: var(--mint); }
+.cl-ref-row { display: flex; justify-content: space-between; padding: 2px 0; border-bottom: 1px solid rgba(255,255,255,0.04); color: rgba(255,255,255,0.75); }
+.cl-ref-row span:last-child { font-weight: 600; color: rgba(255,255,255,0.9); }
+.cl-ref-row.cl-ref-active span:last-child { color: var(--mint); }
+.cl-ref-row.cl-ref-na span:last-child { color: rgba(255,255,255,0.3); }
+.cl-ref-note2 { padding: 5px 10px; font-size: 0.72rem; color: rgba(255,255,255,0.4); border-top: 1px solid rgba(180,78,255,0.1); background: rgba(0,0,0,0.15); }
+.cl-med-row { display:flex; flex-direction:column; padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
+.cl-med-row:last-child { border-bottom: none; }
+.cl-med-name { font-weight: 700; color: var(--teal); margin-bottom: 2px; }
+.cl-med-sig { color: rgba(255,255,255,0.75); }
+
+.cl-body { padding: 0 14px 100px; overflow-y: auto; flex: 1; }
+
+.cl-section { border: 1px solid rgba(180,78,255,0.15); border-radius: 10px; margin-bottom: 10px; overflow: hidden; }
+.cl-sec-hdr {
+  padding: 12px 14px;
+  font-weight: 600;
+  font-size: 0.88rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--card);
+  user-select: none;
+}
+.cl-sec-hdr:hover { background: var(--card2); }
+.cl-sec-arrow { margin-left: auto; color: var(--muted); font-size: 0.75rem; }
+.cl-sec-body { padding: 14px; background: var(--surface); }
+.cl-badge { margin-left: 4px; background: var(--coral); color: #fff; border-radius: 10px; padding: 1px 7px; font-size: 0.72rem; }
+
+.cl-add-form { margin-bottom: 14px; }
+.cl-form-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+.cl-fg { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 130px; }
+.cl-fg label { font-size: 0.75rem; color: var(--muted); }
+.cl-fg input, .cl-fg select {
+  background: var(--card);
+  border: 1px solid rgba(180,78,255,0.25);
+  border-radius: 7px;
+  color: var(--text);
+  font-size: 0.88rem;
+  padding: 7px 9px;
+  width: 100%;
+  font-family: inherit;
+}
+.cl-fg input:focus, .cl-fg select:focus { outline: none; border-color: var(--mint); }
+
+.cl-btn-primary {
+  background: linear-gradient(135deg, var(--mint), var(--teal));
+  border: none;
+  border-radius: 8px;
+  color: #0a0818;
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 700;
+  padding: 9px 20px;
+  margin-top: 4px;
+  transition: opacity 0.2s;
+}
+.cl-btn-primary:hover { opacity: 0.85; }
+.cl-btn-secondary {
+  background: transparent;
+  border: 1px solid var(--mint);
+  border-radius: 8px;
+  color: var(--mint);
+  cursor: pointer;
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 7px 16px;
+  margin-top: 4px;
+}
+
+.cl-entry-list { display: flex; flex-direction: column; gap: 6px; }
+.cl-entry {
+  background: var(--card);
+  border-radius: 8px;
+  padding: 9px 12px;
+  font-size: 0.84rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  line-height: 1.4;
+}
+.cl-entry-main { flex: 1; }
+.cl-entry-time { color: var(--muted); font-size: 0.78rem; white-space: nowrap; }
+.cl-entry-del { color: var(--coral); background: transparent; border: none; cursor: pointer; font-size: 0.9rem; padding: 0 2px; flex-shrink: 0; }
+
+.cl-settings-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; margin-bottom: 12px; }
+.cl-msg { font-size: 0.82rem; color: var(--mint); margin-top: 8px; }
+
+.cl-mini-title { font-size: 0.78rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; }
+
+.cl-warn-list { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.cl-warn-list li { font-size: 0.86rem; line-height: 1.5; padding: 8px 10px; background: rgba(255,82,82,0.06); border-radius: 7px; border-left: 2px solid rgba(255,82,82,0.4); }
+.cl-hist-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+.cl-hist-table th { text-align: left; padding: 6px 8px; color: var(--muted); font-weight: 600; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 1px solid rgba(255,255,255,0.08); }
+.cl-hist-table td { padding: 7px 8px; border-bottom: 1px solid rgba(255,255,255,0.05); vertical-align: middle; }
+.cl-hist-table tr:last-child td { border-bottom: none; }
+.cl-hist-row:hover td { background: rgba(255,255,255,0.04); cursor: pointer; }
+.cl-hist-date { color: var(--blue); font-weight: 600; white-space: nowrap; }
+.cl-hist-goal-met { color: var(--mint); font-weight: 700; }
+.cl-hist-goal-miss { color: var(--coral); font-weight: 700; }
+.cl-hist-goal-part { color: var(--yellow); font-weight: 700; }
   </style>
 </head>
 <body>
@@ -1749,6 +1960,9 @@
     <button class="tab-btn" id="weekly-tab" data-tab="weekly" onclick="switchTab('weekly')">
       <span class="ti">📊</span> Weekly
     </button>
+    <button class="tab-btn" data-tab="carelog" onclick="switchTab('carelog')" id="carelog-tab" style="display:none">
+      <span class="ti">🏥</span> Care Log
+    </button>
     <div class="tab-spacer"></div>
     <button class="pwa-install-tab" id="pwa-install-tab" onclick="triggerInstall()">📲 Install</button>
     <button class="logout-tab" onclick="doLogout()">↩ Logout</button>
@@ -1769,6 +1983,9 @@
           </div>
           <button class="sign-out-btn" onclick="doLogout()">Sign Out</button>
         </div>
+
+        <!-- Person schedule card (populated by renderPersonSchedule()) -->
+        <div id="person-schedule-card"></div>
 
         <!-- Shift groups -->
         <div class="shift-label-row">
@@ -1824,7 +2041,7 @@
         <button class="qnav-btn" onclick="scrollToSection('sec-supplies')">🛒 Supplies</button>
         <button class="qnav-btn" onclick="scrollToSection('sec-food')">🍽️ Food Log</button>
         <button class="qnav-btn" onclick="scrollToSection('sec-laundry')">🧺 Laundry</button>
-        <button class="qnav-btn" id="qnav-meds"      style="display:none" onclick="scrollToSection('sec-meds')">💊 Meds</button>
+
         <button class="qnav-btn" id="qnav-incidents" style="display:none" onclick="scrollToSection('sec-incidents')">📋 Incidents</button>
         <button class="qnav-btn" onclick="scrollToSection('sec-sib')">🧠 SIB/Elop</button>
       </div>
@@ -1864,31 +2081,36 @@
 
         <!-- RIGHT: food → laundry → notes → supplies -->
         <div class="col-right">
-          <!-- Azlan's Food Log -->
+          <!-- Food Log -->
           <div class="laundry-inline" id="sec-food" style="margin-top:14px">
             <div class="laundry-inline-hdr" style="border-bottom-color:rgba(255,64,129,0.2)">
-              <span style="color:#ff4081">🍽️ Azlan's Food Log</span>
+              <span style="color:#ff4081">🍽️ <span class="cp-child-poss">Child's</span> Food Log</span>
               <div style="display:flex;gap:6px">
                 <button class="laundry-log-toggle" id="food-log-toggle" onclick="toggleSection('food')" style="background:rgba(255,64,129,0.12);border-color:rgba(255,64,129,0.35);color:#ff4081">+ Log Entry</button>
                 <button class="laundry-hist-toggle" id="food-hist-toggle" onclick="toggleSectionHistory('food')">📋 History</button>
               </div>
             </div>
             <div class="laundry-controls" id="food-controls" style="display:none">
-              <div class="input-row">
-                <div class="fg" style="margin-bottom:0">
-                  <select id="food-meal" class="fg-select">
-                    <option value="">— Select meal —</option>
-                    <option value="Noodles">🍜 Noodles</option>
-                    <option value="Nuggets">🍗 Nuggets</option>
-                    <option value="Fries">🍟 Fries</option>
-                    <option value="Chocolate Toast">🍞 Chocolate Toast</option>
-                    <option value="Snacks">🍪 Snacks</option>
+              <div class="input-row" style="margin-bottom:8px;flex-wrap:wrap;gap:6px">
+                <div class="fg" style="margin-bottom:0;flex:2;min-width:140px">
+                  <select id="food-item-sel" class="fg-select" onchange="foodSelChanged()">
+                    <option value="">— Select food item —</option>
                   </select>
                 </div>
-                <div class="fg qty-f" style="margin-bottom:0"><input type="number" id="food-qty" placeholder="Qty" min="1" value="1" class="fg-input"></div>
+                <div class="fg" style="margin-bottom:0;width:70px">
+                  <input type="number" id="food-qty-new" placeholder="Qty" min="0.5" step="0.5" value="1" class="fg-input">
+                </div>
+                <div class="fg" style="margin-bottom:0;width:70px">
+                  <select id="food-pct-new" class="fg-select">
+                    <option value="100">100%</option>
+                    <option value="75">75%</option>
+                    <option value="50">50%</option>
+                    <option value="25">25%</option>
+                  </select>
+                </div>
               </div>
-              <input type="text" id="food-notes" placeholder="Notes (e.g. snacks, extras…)" class="fg-input" style="width:100%;margin:8px 0">
-              <button class="ltype-btn" style="width:100%;justify-content:center;color:#ff4081;border-color:rgba(255,64,129,0.4);margin-bottom:4px" onclick="logFood()">🍽️ Log Meal</button>
+              <input type="text" id="food-notes-new" placeholder="Notes (optional)" class="fg-input" style="width:100%;margin-bottom:8px">
+              <button class="ltype-btn" style="width:100%;justify-content:center;color:#ff4081;border-color:rgba(255,64,129,0.4);margin-bottom:4px" onclick="logFoodNew()">🍽️ Log Meal</button>
             </div>
             <div class="laundry-hist-panel" id="food-hist-panel" style="display:none">
               <div id="food-log-list"></div>
@@ -1963,36 +2185,7 @@
             </div>
           </div>
 
-          <!-- Medication Log (admin only) -->
-          <div class="laundry-inline" id="sec-meds" style="display:none">
-            <div class="laundry-inline-hdr" style="border-bottom-color:rgba(0,188,212,0.2)">
-              <span style="color:#00bcd4">💊 Medication Log</span>
-              <div style="display:flex;gap:6px">
-                <button class="laundry-log-toggle" id="med-log-toggle" onclick="toggleSection('med');resetMedForm()" style="background:rgba(0,188,212,0.12);border-color:rgba(0,188,212,0.35);color:#00bcd4">+ Log Entry</button>
-                <button class="laundry-hist-toggle" id="med-hist-toggle" onclick="toggleSectionHistory('med')">📋 History</button>
-              </div>
-            </div>
-            <div class="laundry-controls" id="med-controls" style="display:none">
-              <div class="med-type-row">
-                <button class="med-type-btn active" onclick="setMedType('Magnesium 400 MG',this)">🧲 Magnesium 400 MG</button>
-                <button class="med-type-btn" onclick="setMedType('Clonodine HCL ER .1 MG',this)">🌙 Clonodine HCL ER .1 MG</button>
-                <button class="med-type-btn" onclick="setMedType('Vraylar 1.5 MG Cap',this)">✨ Vraylar 1.5 MG Cap</button>
-                <button class="med-type-btn" onclick="setMedType('Krill Oil',this)">🐟 Krill Oil</button>
-                <button class="med-type-btn" onclick="setMedType('Fiber Sup',this)">🌾 Fiber Sup</button>
-                <button class="med-type-btn" onclick="setMedType('Vitamin D',this)">🌞 Vitamin D</button>
-                <button class="med-type-btn" id="med-other-btn" onclick="setMedType('other',this)">✏️ Other…</button>
-              </div>
-              <input type="text" id="med-name-other" placeholder="Medication name" class="fg-input" style="width:100%;display:none;margin-bottom:8px">
-              <div class="input-row">
-                <div class="fg" style="margin-bottom:0"><input type="number" id="med-dose" placeholder="Pills / dose" min="1" value="1" class="fg-input"></div>
-                <div class="fg" style="margin-bottom:0"><input type="text" id="med-notes" placeholder="Notes (optional)" class="fg-input"></div>
-              </div>
-              <button class="ltype-btn" style="width:100%;justify-content:center;color:#00bcd4;border-color:rgba(0,188,212,0.4);margin-top:8px;margin-bottom:4px" onclick="logMedication()">💊 Log Medication</button>
-            </div>
-            <div class="laundry-hist-panel" id="med-hist-panel" style="display:none">
-              <div id="meds-list"></div>
-            </div>
-          </div>
+
 
           <!-- Incidents Log (admin only) -->
           <div class="laundry-inline" id="sec-incidents" style="display:none">
@@ -2079,6 +2272,15 @@
           <div class="fg">
             <label>Facility</label>
             <select id="ns-facility"><option value="grscorp">GRSCORP Household</option></select>
+          </div>
+          <div class="fg">
+            <label>Person (optional — assigns daily schedule)</label>
+            <select id="ns-person" class="fg-select">
+              <option value="">— optional —</option>
+              <option value="karishma">Karishma</option>
+              <option value="sierra">Sierra</option>
+              <option value="madison">Madison</option>
+            </select>
           </div>
           <button class="btn btn-primary btn-block" onclick="createStaff()">Create Staff Account</button>
           <div id="ns-msg" style="margin-top:10px;font-size:0.82rem;display:none"></div>
@@ -2184,17 +2386,335 @@
       </div>
     </div>
 
+  <!-- ── CARE LOG ── -->
+  <div class="view" id="view-carelog">
+    <div class="cl-top">
+      <div class="cl-title">🏥 <span class="cp-child-poss">Child's</span> Care Log</div>
+      <div class="cl-date-row">
+        <button class="date-nav-btn" onclick="stepCareDate(-1)">◀</button>
+        <div class="cl-date-label" id="cl-date-label">—</div>
+        <button class="date-nav-btn" onclick="stepCareDate(1)" id="cl-next-btn">▶</button>
+        <button class="date-nav-today" onclick="jumpCareToday()">Today</button>
+      </div>
+      <input type="hidden" id="cl-date">
+    </div>
+
+    <!-- Warning banner (hidden by default) -->
+    <div id="cl-warning-banner" style="display:none" class="cl-warning-banner"></div>
+
+    <!-- Summary strip -->
+    <div class="cl-summary-strip">
+      <div class="cl-stat" id="cls-kcal"><div class="cl-stat-val">—</div><div class="cl-stat-lbl">kcal eaten</div></div>
+      <div class="cl-stat" id="cls-protein"><div class="cl-stat-val">—</div><div class="cl-stat-lbl">g protein</div></div>
+      <div class="cl-stat" id="cls-fluid"><div class="cl-stat-val">—</div><div class="cl-stat-lbl">mL fluid in</div></div>
+      <div class="cl-stat" id="cls-glucose"><div class="cl-stat-val">—</div><div class="cl-stat-lbl">last glucose</div></div>
+    </div>
+
+    <!-- PediaSure gap calculator -->
+    <div class="cl-calc-box" id="cl-calc-box">
+      <div class="cl-calc-title">📊 Today's gap</div>
+      <div id="cl-calc-text">Log food and feeds to see the calculation.</div>
+    </div>
+
+    <!-- Nutrition reference panel -->
+    <div id="cl-ref-panel" class="cl-ref-panel"></div>
+
+    <div class="cl-body">
+
+      <!-- Care History (admin) -->
+      <div class="cl-section">
+        <div class="cl-sec-hdr" onclick="toggleCLSection('history'); loadCareHistoryOnce()">
+          📊 Care History <span class="cl-sec-arrow" id="cl-arr-history">▶</span>
+        </div>
+        <div class="cl-sec-body" id="cl-sec-history" style="display:none">
+          <div id="cl-history-content" style="color:var(--muted);font-size:0.84rem">Tap header to load…</div>
+        </div>
+      </div>
+
+      <!-- Settings (admin) -->
+      <div class="cl-section">
+        <div class="cl-sec-hdr" onclick="toggleCLSection('settings')">
+          ⚙️ Care Settings <span class="cl-sec-arrow" id="cl-arr-settings">▼</span>
+        </div>
+        <div class="cl-sec-body" id="cl-sec-settings">
+          <div class="cl-settings-grid">
+            <div class="cl-fg"><label>Weight (kg)</label><input type="number" id="cs-weight" step="0.1" placeholder="e.g. 40"></div>
+            <div class="cl-fg"><label>Height (cm)</label><input type="number" id="cs-height" step="0.1" placeholder="e.g. 140"></div>
+            <div class="cl-fg"><label>Calorie goal (kcal/day)</label><input type="number" id="cs-kcal" placeholder="1800"></div>
+            <div class="cl-fg"><label>Protein goal (g/day)</label><input type="number" id="cs-protein" placeholder="54"></div>
+            <div class="cl-fg"><label>Fluid goal (mL/day)</label><input type="number" id="cs-fluid" placeholder="e.g. 1500"></div>
+            <div class="cl-fg"><label>Max single bolus (mL)</label><input type="number" id="cs-bolus" placeholder="200"></div>
+            <div class="cl-fg"><label>Min daily formula (mL)</label><input type="number" id="cs-min-formula" placeholder="optional"></div>
+            <div class="cl-fg"><label>Feeding access</label>
+              <select id="cs-access"><option value="NG">NG tube</option><option value="PEG">PEG/gastrostomy</option><option value="oral">Oral only</option></select>
+            </div>
+            <div class="cl-fg"><label>Sodium daily limit (mg)</label><input type="number" id="cs-sodium" placeholder="1800"></div>
+            <div class="cl-fg"><label>Feed rate (mL/hr)</label><input type="number" id="cs-feed-rate" placeholder="150"></div>
+            <div class="cl-fg"><label>Feed interval (hrs)</label><input type="number" id="cs-feed-interval" step="0.5" placeholder="4"></div>
+          </div>
+          <button class="cl-btn-primary" onclick="saveCareSettings()">Save settings</button>
+          <div class="cl-msg" id="cs-msg"></div>
+        </div>
+      </div>
+
+      <!-- Food by mouth -->
+      <div class="cl-section">
+        <div class="cl-sec-hdr" onclick="toggleCLSection('food')">
+          🍽️ Food by mouth <span id="cl-food-badge" class="cl-badge"></span> <span class="cl-sec-arrow" id="cl-arr-food">▼</span>
+        </div>
+        <div class="cl-sec-body" id="cl-sec-food">
+          <div class="cl-add-form" id="cl-food-form">
+            <div class="cl-form-row">
+              <div class="cl-fg"><label>Food item</label>
+                <select id="cf-item" onchange="clFoodItemChanged()">
+                  <option value="">— choose or type below —</option>
+                </select>
+              </div>
+              <div class="cl-fg"><label>Custom item name</label><input type="text" id="cf-custom" placeholder="or type a custom item"></div>
+            </div>
+            <div class="cl-form-row">
+              <div class="cl-fg"><label>Amount</label><input type="number" id="cf-amount" value="1" min="0.5" step="0.5"></div>
+              <div class="cl-fg"><label>% actually eaten</label>
+                <select id="cf-pct">
+                  <option value="100">100% (all)</option>
+                  <option value="75">75%</option>
+                  <option value="50">50%</option>
+                  <option value="25">25%</option>
+                  <option value="0">0% (none)</option>
+                </select>
+              </div>
+              <div class="cl-fg"><label>Time</label><input type="time" id="cf-time"></div>
+            </div>
+            <button class="cl-btn-primary" onclick="addCLFood()">Log food</button>
+          </div>
+          <div id="cl-food-list" class="cl-entry-list"></div>
+        </div>
+      </div>
+
+      <!-- Tube feeds -->
+      <div class="cl-section">
+        <div class="cl-sec-hdr" onclick="toggleCLSection('feeds')">
+          🧪 Tube feeds <span id="cl-feeds-badge" class="cl-badge"></span> <span class="cl-sec-arrow" id="cl-arr-feeds">▼</span>
+        </div>
+        <div class="cl-sec-body" id="cl-sec-feeds">
+          <div style="margin-bottom:10px;padding:8px 12px;background:rgba(41,121,255,0.1);border-radius:8px;font-size:0.82rem;color:var(--blue);text-align:center;">
+            📅 Schedule: <strong>9:00 AM</strong> · <strong>1:00 PM</strong> · <strong>5:00 PM</strong> · <strong>9:00 PM</strong> &nbsp;—&nbsp; last feed by 9 PM
+          </div>
+          <div class="cl-add-form">
+            <div class="cl-form-row">
+              <div class="cl-fg"><label>Start time</label><input type="time" id="cfd-start" oninput="calcFeedEndTime();autoDetectFeedDate()"></div>
+              <div class="cl-fg"><label>Volume planned (mL)</label><input type="number" id="cfd-planned" placeholder="300" oninput="calcFeedEndTime()"></div>
+              <div class="cl-fg"><label>Rate (mL/hr)</label><input type="number" id="cfd-rate" placeholder="150" oninput="calcFeedEndTime()"></div>
+              <div class="cl-fg"><label>End time <span style="font-size:0.72rem;color:var(--muted)">(auto)</span></label><input type="time" id="cfd-end"></div>
+            </div>
+            <div class="cl-form-row">
+              <div class="cl-fg"><label>Volume given (mL)</label><input type="number" id="cfd-given" placeholder="200"></div>
+              <div class="cl-fg"><label>Water flush (mL)</label><input type="number" id="cfd-flush" placeholder="30"></div>
+              <div class="cl-fg"><label>Head raised 30-45°?</label>
+                <select id="cfd-head"><option value="yes">Yes</option><option value="no">No</option></select>
+              </div>
+              <div class="cl-fg"><label>Feed date</label>
+                <select id="cfd-date">
+                  <option value="today">Today</option>
+                  <option value="prev">🌙 Previous night</option>
+                </select>
+              </div>
+            </div>
+            <div class="cl-fg"><label>Problems</label>
+              <select id="cfd-problems">
+                <option value="none">None</option>
+                <option value="gagging">Gagging</option>
+                <option value="vomit">Vomiting</option>
+                <option value="leak">Tube leak</option>
+                <option value="alarm">Pump alarm</option>
+                <option value="tube-out">Tube came out 🚨</option>
+              </select>
+            </div>
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+              <button class="cl-btn-primary" onclick="addCLFeed()">Log feed</button>
+              <button id="cfd-timer-btn" onclick="toggleFeedTimer()" style="padding:9px 16px;border-radius:8px;border:2px solid var(--blue);background:transparent;color:var(--blue);font-weight:700;font-size:0.9rem;cursor:pointer">▶ Start feed timer</button>
+            </div>
+          </div>
+          <div id="cl-feeds-list" class="cl-entry-list"></div>
+          <div id="cl-next-feed-banner" style="display:none;margin-top:10px;padding:10px 14px;border-radius:8px;font-size:0.88rem;font-weight:600;text-align:center;transition:background 0.3s"></div>
+        </div>
+      </div>
+
+      <!-- Glucose -->
+      <div class="cl-section">
+        <div class="cl-sec-hdr" onclick="toggleCLSection('glucose')">
+          🩸 Glucose <span id="cl-glucose-badge" class="cl-badge"></span> <span class="cl-sec-arrow" id="cl-arr-glucose">▼</span>
+        </div>
+        <div class="cl-sec-body" id="cl-sec-glucose">
+          <div class="cl-add-form">
+            <div class="cl-form-row">
+              <div class="cl-fg"><label>Value (mg/dL)</label><input type="number" id="cg-value" placeholder="e.g. 95"></div>
+              <div class="cl-fg"><label>Time</label><input type="time" id="cg-time"></div>
+              <div class="cl-fg"><label>Context</label>
+                <select id="cg-context">
+                  <option value="before-feed">Before feed</option>
+                  <option value="2h-after">2 h after feed</option>
+                  <option value="bedtime">Bedtime</option>
+                  <option value="overnight">Overnight</option>
+                  <option value="random">Random</option>
+                </select>
+              </div>
+            </div>
+            <div class="cl-fg"><label>Source</label>
+              <select id="cg-source"><option value="fingerstick">Fingerstick</option><option value="cgm">CGM</option></select>
+            </div>
+            <button class="cl-btn-primary" onclick="addCLGlucose()">Log glucose</button>
+          </div>
+          <div id="cl-glucose-list" class="cl-entry-list"></div>
+        </div>
+      </div>
+
+      <!-- Vitals -->
+      <div class="cl-section">
+        <div class="cl-sec-hdr" onclick="toggleCLSection('vitals')">
+          📊 Vitals <span id="cl-vitals-badge" class="cl-badge"></span> <span class="cl-sec-arrow" id="cl-arr-vitals">▼</span>
+        </div>
+        <div class="cl-sec-body" id="cl-sec-vitals">
+          <div class="cl-add-form">
+            <div class="cl-form-row">
+              <div class="cl-fg"><label>Temp (°F)</label><input type="number" id="cv2-temp" step="0.1" placeholder="98.6"></div>
+              <div class="cl-fg"><label>SpO2 (%)</label><input type="number" id="cv2-spo2" min="0" max="100" placeholder="98"></div>
+              <div class="cl-fg"><label>Heart Rate (bpm)</label><input type="number" id="cv2-hr" placeholder="80"></div>
+              <div class="cl-fg"><label>BP Systolic</label><input type="number" id="cv2-bpsys" placeholder="110"></div>
+              <div class="cl-fg"><label>BP Diastolic</label><input type="number" id="cv2-bpdia" placeholder="70"></div>
+              <div class="cl-fg"><label>Time</label><input type="time" id="cv2-time"></div>
+            </div>
+            <button class="cl-btn-primary" onclick="addCLVitals()">📊 Log Vitals</button>
+          </div>
+          <div id="cl-vitals-list" class="cl-entry-list" style="margin-top:10px"></div>
+        </div>
+      </div>
+
+      <!-- Fluids & Output -->
+      <div class="cl-section">
+        <div class="cl-sec-hdr" onclick="toggleCLSection('output')">
+          💧 Fluids &amp; Output <span class="cl-sec-arrow" id="cl-arr-output">▼</span>
+        </div>
+        <div class="cl-sec-body" id="cl-sec-output">
+          <div style="display:flex;gap:12px;flex-wrap:wrap">
+            <div style="flex:1;min-width:200px">
+              <div class="cl-mini-title">Oral fluid in</div>
+              <div class="cl-form-row">
+                <div class="cl-fg"><label>Amount (mL)</label><input type="number" id="cfl-vol" placeholder="250"></div>
+                <div class="cl-fg"><label>What</label><input type="text" id="cfl-item" placeholder="water, juice…"></div>
+                <div class="cl-fg"><label>Time</label><input type="time" id="cfl-time"></div>
+              </div>
+              <button class="cl-btn-secondary" onclick="addCLFluid()">+ Add</button>
+            </div>
+            <div style="flex:1;min-width:200px">
+              <div class="cl-mini-title">Urine output</div>
+              <div class="cl-form-row">
+                <div class="cl-fg"><label>Amount (mL)</label><input type="number" id="cup-vol" placeholder="150"></div>
+                <div class="cl-fg"><label>Color</label>
+                  <select id="cup-color"><option value="pale">Pale yellow</option><option value="normal">Normal yellow</option><option value="dark">Dark</option><option value="tea">Tea-colored 🚨</option></select>
+                </div>
+                <div class="cl-fg"><label>Time</label><input type="time" id="cup-time"></div>
+              </div>
+              <button class="cl-btn-secondary" onclick="addCLUrine()">+ Add</button>
+            </div>
+          </div>
+          <div id="cl-output-list" class="cl-entry-list" style="margin-top:12px"></div>
+        </div>
+      </div>
+
+      <!-- Vomit / Emesis -->
+      <div class="cl-section">
+        <div class="cl-sec-hdr" onclick="toggleCLSection('vomit')">
+          🤢 Vomit / Emesis <span id="cl-vomit-badge" class="cl-badge"></span> <span class="cl-sec-arrow" id="cl-arr-vomit">▼</span>
+        </div>
+        <div class="cl-sec-body" id="cl-sec-vomit">
+          <div class="cl-info-note" style="background:rgba(255,82,82,0.08);border-left:3px solid var(--coral);padding:7px 10px;margin-bottom:10px;font-size:0.82rem;border-radius:4px;">
+            Feed/formula vomit is automatically <strong>subtracted</strong> from today's totals and increases the gap calculator.
+          </div>
+          <div class="cl-form-row">
+            <div class="cl-fg"><label>Time</label><input type="time" id="cv-time"></div>
+            <div class="cl-fg"><label>Total volume (mL)</label><input type="number" id="cv-vol" placeholder="e.g. 100" min="0"></div>
+            <div class="cl-fg"><label>Content</label>
+              <select id="cv-content" onchange="toggleVomitFeedRow()">
+                <option value="feed">Feed / formula</option>
+                <option value="mixed">Mixed (food + feed)</option>
+                <option value="food">Food only</option>
+                <option value="bile">Bile / gastric only</option>
+                <option value="unclear">Unclear</option>
+              </select>
+            </div>
+            <div class="cl-fg" id="cv-feed-ml-row" style="display:none">
+              <label>Feed portion (mL)</label>
+              <input type="number" id="cv-feed-ml" placeholder="how much was formula?">
+            </div>
+            <div class="cl-fg"><label>Notes (optional)</label><input type="text" id="cv-notes" placeholder="e.g. projectile, after feed #2"></div>
+          </div>
+          <button class="cl-btn-primary" onclick="addCLVomit()">Log vomit episode</button>
+          <div id="cl-vomit-list" class="cl-entry-list" style="margin-top:10px"></div>
+        </div>
+      </div>
+
+      <!-- Medication Log (Care Log) -->
+      <div class="cl-section">
+        <div class="cl-sec-hdr" onclick="toggleCLSection('cl-meds')">
+          💊 Medication Log <span id="cl-meds-badge" class="cl-badge"></span> <span class="cl-sec-arrow" id="cl-arr-cl-meds">▼</span>
+        </div>
+        <div class="cl-sec-body" id="cl-sec-cl-meds">
+          <div class="med-type-row cl-med-type-row" id="cl-med-type-row" style="flex-wrap:wrap;gap:6px;margin-bottom:10px">
+            <span id="cl-med-btns"></span>
+            <button class="med-type-btn" id="clmed-other-btn" onclick="setCLMedType('other',this)">✏️ Other…</button>
+          </div>
+          <input type="text" id="clmed-name-other" placeholder="Medication name" style="display:none;width:100%;margin-bottom:8px;padding:7px 10px;border-radius:6px;border:1px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.07);color:#fff;font-size:0.88rem">
+          <div class="cl-form-row">
+            <div class="cl-fg"><label>Dose / pills</label><input type="number" id="clmed-dose" min="1" value="1"></div>
+            <div class="cl-fg"><label>Time given</label><input type="time" id="clmed-time"></div>
+            <div class="cl-fg"><label>Notes (optional)</label><input type="text" id="clmed-notes" placeholder="e.g. with food, crushed"></div>
+          </div>
+          <button class="cl-btn-primary" onclick="logCLMedication()">💊 Log Medication</button>
+          <div id="cl-meds-list" class="cl-entry-list" style="margin-top:10px"></div>
+        </div>
+      </div>
+
+      <!-- Current Medications reference -->
+      <div class="cl-section">
+        <div class="cl-sec-hdr" onclick="toggleCLSection('meds-ref')">
+          💊 Current Medications <span class="cl-sec-arrow" id="cl-arr-meds-ref">▶</span>
+        </div>
+        <div class="cl-sec-body" id="cl-sec-meds-ref" style="display:none">
+          <div id="cl-meds-ref-body" style="font-size:0.83rem;color:var(--muted)">Medication list loads after sign-in.</div>
+        </div>
+      </div>
+
+      <!-- Warning signs reference -->
+      <div class="cl-section">
+        <div class="cl-sec-hdr" onclick="toggleCLSection('warnings')">
+          🚨 Warning signs — call doctor / go to ER <span class="cl-sec-arrow" id="cl-arr-warnings">▶</span>
+        </div>
+        <div class="cl-sec-body" id="cl-sec-warnings" style="display:none">
+          <div id="cl-warnings-body" style="font-size:0.83rem;color:var(--muted)">Warning signs load after sign-in.</div>
+        </div>
+      </div>
+
+    </div><!-- cl-body -->
+
+    <!-- Sticky live gap bar -->
+    <div id="cl-gap-bar" class="cl-gap-bar cl-gap-bar--idle">
+      <span id="cl-gap-bar-text">Log food to see remaining feed needed</span>
+    </div>
+
+  </div><!-- view-carelog -->
+
   </div><!-- app-content -->
 
   <!-- ── AI Bot ── -->
-  <button id="bot-btn" onclick="toggleBot()" title="Ask Nanny Assistant">💬</button>
+  <button id="bot-btn" onclick="toggleBot()" title="Ask Spectra">💬</button>
   <div id="bot-panel">
     <div class="bot-header">
       <div class="bot-header-left">
         <div class="bot-avatar-icon">🤖</div>
         <div>
-          <div class="bot-title">Nanny Assistant</div>
-          <div class="bot-subtitle">Ask me anything</div>
+          <div class="bot-title">Spectra</div>
+          <div class="bot-subtitle">Autism Care Companion</div>
         </div>
       </div>
       <button class="bot-close" onclick="toggleBot()">✕</button>
@@ -2249,7 +2769,7 @@ const FACILITY     = 'grscorp';
 const ROOMS_VERSION = 4;
 const DEFAULT_ROOMS = [
   // ── UPSTAIRS ──
-  { id:'azlans-room', floor:'upstairs', emoji:'🛏️', name:"Azlan's Room", tasks:[
+  { id:'child-room', floor:'upstairs', emoji:'🛏️', name:"Child's Room", tasks:[
     {id:'ar1', name:'Make bed'},
     {id:'ar2', name:'Change sheets', desc:'Monday Morning & Friday Evening — change if needed', monFriOnly:true},
     {id:'ar3', name:'Check laundry basket', desc:'Put any dirty laundry in the laundry room'},
@@ -2261,7 +2781,7 @@ const DEFAULT_ROOMS = [
     {id:'ar10',name:'Spot wall cleaning'},
     {id:'ar11',name:'Check closets and organize'},
   ]},
-  { id:'azlans-bathroom', floor:'upstairs', emoji:'🛁', name:"Azlan's Bathroom", tasks:[
+  { id:'child-bathroom', floor:'upstairs', emoji:'🛁', name:"Child's Bathroom", tasks:[
     {id:'ab1', name:'Toilet cleaned'},
     {id:'ab2', name:'Sink wiped'},
     {id:'ab3', name:'Mirror cleaned'},
@@ -2272,7 +2792,7 @@ const DEFAULT_ROOMS = [
     {id:'ab8', name:'Clean windows'},
     {id:'ab9', name:'Spot wall cleaning'},
   ]},
-  { id:'asads-room', floor:'upstairs', emoji:'🛏️', name:"Asad's Room", tasks:[
+  { id:'parent-room', floor:'upstairs', emoji:'🛏️', name:"Parent's Room", tasks:[
     {id:'asr1', name:'Make bed'},
     {id:'asr2', name:'Change sheets'},
     {id:'asr3', name:'Put clothes/stuff back in place'},
@@ -2283,7 +2803,7 @@ const DEFAULT_ROOMS = [
     {id:'asr8', name:'Clean windows & mirrors'},
     {id:'asr9', name:'Spot wall cleaning'},
   ]},
-  { id:'asads-bathroom', floor:'upstairs', emoji:'🛁', name:"Asad's Bathroom", tasks:[
+  { id:'parent-bathroom', floor:'upstairs', emoji:'🛁', name:"Parent's Bathroom", tasks:[
     {id:'asb1', name:'Toilet cleaned'},
     {id:'asb2', name:'Sink wiped'},
     {id:'asb3', name:'Mirror cleaned'},
@@ -2383,8 +2903,8 @@ const DEFAULT_ROOMS = [
     {id:'db9', name:'Spot wall cleaning'},
   ]},
   { id:'final-checks', floor:'downstairs', emoji:'✅', name:'Final Checks', tasks:[
-    {id:'fc1', name:"Check Azlan's food supplies", desc:"If anything low or needed, add to Supplies Needed section"},
-    {id:'fc2', name:'Water bottles for Azlan', desc:'Ensure at least 5 filled water bottles in the fridge'},
+    {id:'fc1', name:"Check the child's food supplies", desc:"If anything low or needed, add to Supplies Needed section"},
+    {id:'fc2', name:'Water bottles for the child', desc:'Ensure at least 5 filled water bottles in the fridge'},
     {id:'fc3', name:'Take trash bins out to the road', desc:'Monday is trash day — place all bins at the roadside before end of shift', sunOnly:true},
     {id:'fc4', name:'Bring trash bins back to driveway', desc:'Morning shift — bring bins back after Monday morning pickup', monOnly:true},
   ]},
@@ -2538,6 +3058,57 @@ async function showForgot() {
   catch (e) { showToast(e.message, true); }
 }
 
+// ================================================================
+//  PRIVATE CARE PROFILE
+//  The child's name, medications, warning signs and AI care notes are
+//  stored in Firestore (facilities/<facility>.careProfile), never in this
+//  public file. They load only after sign-in.
+// ================================================================
+let careProfile = { childName: '', childRoomId: 'child-room', clMeds: [], medRefHtml: '', warningsHtml: '', voiceMeds: [], aiNotes: '' };
+
+async function loadCareProfile(isAdmin) {
+  try {
+    const ref  = db.collection('facilities').doc(FACILITY);
+    const snap = await ref.get();
+    const data = snap.data() || {};
+    let p = data.careProfile;
+    // One-time move: an admin's first sign-in saves the seed privately.
+    if (!p && isAdmin && typeof CARE_SEED !== 'undefined') {
+      p = CARE_SEED.profile;
+      const upd = { careProfile: p };
+      if (!data.careSettings) upd.careSettings = CARE_SEED.careSettings;
+      await ref.set(upd, { merge: true });
+    }
+    if (p) Object.assign(careProfile, p);
+  } catch (e) { console.warn('careProfile load failed', e); }
+  applyCareProfile();
+}
+
+function escCP(t) { return String(t ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+function applyCareProfile() {
+  const nm = (careProfile.childName || '').trim();
+  document.querySelectorAll('.cp-child-poss').forEach(el => { el.textContent = nm ? nm + "'s" : "Child's"; });
+  // Care Log medication buttons
+  const holder = document.getElementById('cl-med-btns');
+  if (holder) {
+    holder.outerHTML = '<span id="cl-med-btns" style="display:contents">' + (careProfile.clMeds || []).map((m, i) =>
+      `<button class="med-type-btn${i === 0 ? ' active' : ''}" data-med="${escCP(m.name)}" onclick="setCLMedType(this.dataset.med,this)"${m.danger ? ' style="border-color:rgba(255,82,82,0.5)"' : ''}>${escCP(m.label)}</button>`
+    ).join('') + '</span>';
+    const first = (careProfile.clMeds || [])[0];
+    selectedCLMedName = first ? first.name : 'other';
+    const other = document.getElementById('clmed-other-btn');
+    if (!first && other) { other.classList.add('active'); const o = document.getElementById('clmed-name-other'); if (o) o.style.display = 'block'; }
+  }
+  const ref = document.getElementById('cl-meds-ref-body');
+  if (ref && careProfile.medRefHtml) { ref.style.color = ''; ref.innerHTML = careProfile.medRefHtml; }
+  const warn = document.getElementById('cl-warnings-body');
+  if (warn && careProfile.warningsHtml) { warn.style.color = ''; warn.innerHTML = careProfile.warningsHtml; }
+  // Let the help bot answer to the child's name
+  const about = BOT_KB.find(e => e.id === 'about-child');
+  if (about && nm && !about.k.includes(nm.toLowerCase())) about.k.push(nm.toLowerCase());
+}
+
 async function onUserLogin(user) {
   currentUser = user;
   const isAdmin = ADMIN_EMAILS.includes(user.email);
@@ -2588,15 +3159,13 @@ async function showAppScreen() {
   document.getElementById('admin-tab').style.display = isAdmin ? 'flex' : 'none';
   document.getElementById('daily-tab').style.display  = isAdmin ? 'flex' : 'none';
   document.getElementById('weekly-tab').style.display = isAdmin ? 'flex' : 'none';
+  document.getElementById('carelog-tab').style.display = isAdmin ? 'flex' : 'none';
   document.getElementById('shift-admin-badge').style.display = isAdmin ? 'inline-block' : 'none';
-  ['sec-meds','sec-incidents'].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) el.style.display = isAdmin ? 'block' : 'none';
-  });
-  ['qnav-meds','qnav-incidents'].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) el.style.display = isAdmin ? 'inline-flex' : 'none';
-  });
+  // incidents visible to all logged-in users
+  const incEl = document.getElementById('sec-incidents');
+  if (incEl) incEl.style.display = 'block';
+  const qnavInc = document.getElementById('qnav-incidents');
+  if (qnavInc) qnavInc.style.display = 'inline-flex';
 
   const name     = currentData?.name || currentUser?.email || '';
   const initials = name.split(/\s+/).map(w => w[0]).join('').toUpperCase().slice(0, 2) || 'HN';
@@ -2610,16 +3179,19 @@ async function showAppScreen() {
   document.getElementById('user-welcome').textContent = 'Welcome back, ' + name.split(' ')[0] + '! 👋';
 
   await loadRooms();
+  await loadCareProfile(isAdmin);
   applyRestoredShiftUI();
   loadNotes();
   loadSupplies();
   loadLaundryLog();
   loadFoodLog();
+  populateFoodLogDropdown();
+  renderPersonSchedule();
   loadSib();
   voiceShowFab();
   loadCriticalBanners();
 
-  if (isAdmin) { loadStaffList(); populateAdminRoomSel(); loadMedications(); loadIncidents(); populateCallOutStaffSel(); }
+  if (isAdmin) { loadStaffList(); populateAdminRoomSel(); loadIncidents(); populateCallOutStaffSel(); }
 }
 
 function switchTab(tab) {
@@ -2632,6 +3204,14 @@ function switchTab(tab) {
     loadDailyReport();
   }
   if (tab === 'weekly') loadWeeklyReport();
+  if (tab === 'carelog') {
+    // Only reload from Firestore when the date changed; otherwise just re-render what's in memory
+    if (careLogLoadedDate !== careDate) {
+      loadCareLog();
+    } else {
+      renderAllCL();
+    }
+  }
 }
 
 function switchAdminTab(tab) {
@@ -2867,7 +3447,7 @@ function onRoomChange() {
   }
   sheetsOverdue = false;
   renderTasks();
-  if (selectedRoom?.id === 'azlans-room') checkSheetsDue();
+  if (selectedRoom?.id === (careProfile.childRoomId || 'child-room')) checkSheetsDue();
 }
 
 function scrollToSection(id) {
@@ -2907,7 +3487,7 @@ async function checkSheetsDue() {
     const facility = currentData?.facility || FACILITY;
     const relevant = snap.docs
       .map(d => d.data())
-      .filter(s => s.facility === facility && s.roomId === 'azlans-room' && dates.includes(s.date));
+      .filter(s => s.facility === facility && s.roomId === (careProfile.childRoomId || 'child-room') && dates.includes(s.date));
     const wasDone = relevant.some(s =>
       (s.tasks || []).some(t => t.name === 'Change sheets' && t.status === 'yes')
     );
@@ -3605,31 +4185,73 @@ async function deleteFoodEntry(id) {
 // ================================================================
 //  FOOD LOG
 // ================================================================
-async function logFood() {
-  const meal  = document.getElementById('food-meal').value;
-  const qty   = parseInt(document.getElementById('food-qty').value) || 1;
-  const notes = document.getElementById('food-notes').value.trim();
-  if (!meal) { showToast('Select a meal first', true); return; }
+function foodSelChanged() {} // no-op
+
+async function logFoodNew() {
+  const itemName = document.getElementById('food-item-sel').value;
+  const qty      = parseFloat(document.getElementById('food-qty-new').value) || 1;
+  const pct      = parseInt(document.getElementById('food-pct-new').value) || 100;
+  const notes    = document.getElementById('food-notes-new').value.trim();
+  if (!itemName) { showToast('Select a food item first', true); return; }
+
+  const lib   = FOOD_LIBRARY.find(f => f.name === itemName) || {};
+  const now   = new Date();
+  const time  = now.toTimeString().slice(0, 5);
+  const today = localDateStr();
+
+  const foodlogEntry = {
+    meal: itemName, qty, notes: notes || null,
+    who: currentData?.name || currentUser?.email || 'staff',
+    userName: currentData?.name || currentUser?.email || 'staff',
+    userId: currentUser?.uid || '',
+    facility: currentData?.facility || FACILITY,
+    date: today,
+    timestamp: firebase.firestore.FieldValue.serverTimestamp()
+  };
+  const careEntry = {
+    facility: FACILITY, date: today,
+    item: itemName, amount: qty, pctEaten: pct, time,
+    kcal:    (lib.kcal    || 0) * qty * pct / 100,
+    protein: (lib.protein || 0) * qty * pct / 100,
+    fat:     (lib.fat     || 0) * qty * pct / 100,
+    sodium:  (lib.sodium  || 0) * qty * pct / 100,
+    unit:    lib.unit || '',
+    loggedBy: currentData?.name || currentUser?.email || 'staff',
+    timestamp: firebase.firestore.FieldValue.serverTimestamp()
+  };
+
   try {
-    await db.collection('foodlog').add({
-      meal, qty, notes: notes || null,
-      userId:   currentUser.uid,
-      userName: currentData?.name || currentUser.email,
-      facility: currentData?.facility || FACILITY,
-      date:     localDateStr(),
-      timestamp: firebase.firestore.FieldValue.serverTimestamp()
-    });
-    document.getElementById('food-meal').value  = '';
-    document.getElementById('food-qty').value   = 1;
-    document.getElementById('food-notes').value = '';
+    await Promise.all([
+      db.collection('foodlog').add(foodlogEntry),
+      db.collection('care_food').add(careEntry)
+    ]);
+
+    document.getElementById('food-item-sel').value  = '';
+    document.getElementById('food-qty-new').value   = '1';
+    document.getElementById('food-pct-new').value   = '100';
+    document.getElementById('food-notes-new').value = '';
     showToast('🍽️ Meal logged');
+
     const fControls = document.getElementById('food-controls');
     const fBtn      = document.getElementById('food-log-toggle');
     if (fControls) fControls.style.display = 'none';
     if (fBtn) fBtn.classList.remove('active');
+
     loadFoodLog();
+
+    // If care log is open on today's date, push entry into memory and re-render
+    if (typeof clFoodEntries !== 'undefined' && careDate === today) {
+      clFoodEntries.push({ id: '_pending_' + Date.now(), ...careEntry });
+      clFoodEntries.sort((a,b) => (a.time||'').localeCompare(b.time||''));
+      if (typeof renderCLFood    === 'function') renderCLFood();
+      if (typeof renderCLSummary === 'function') renderCLSummary();
+      if (typeof updateNextFeedBanner === 'function') updateNextFeedBanner();
+    }
   } catch (e) { showToast(e.message, true); }
 }
+
+// kept for backward compat (old entries in localStorage etc.)
+async function logFood() { logFoodNew(); }
 
 async function loadFoodLog() {
   const list = document.getElementById('food-log-list');
@@ -3961,16 +4583,38 @@ async function loadStaffList() {
       .where('facility', '==', currentData?.facility || FACILITY).get();
     list.innerHTML = '';
     if (snap.empty) { list.innerHTML = '<div class="empty-state">No staff added yet.</div>'; return; }
+
+    // Also fetch user docs to get person field (keyed by uid)
+    const userDocs = {};
+    await Promise.all(snap.docs.map(async doc => {
+      const uid = doc.data().uid;
+      if (uid) {
+        const usnap = await db.collection('users').doc(uid).get();
+        if (usnap.exists) userDocs[uid] = usnap.data();
+      }
+    }));
+
     snap.docs.forEach(doc => {
-      const d  = doc.data();
-      const el = document.createElement('div');
+      const d   = doc.data();
+      const uid = d.uid || '';
+      const userData = userDocs[uid] || {};
+      const el  = document.createElement('div');
       el.className = 'staff-card';
       const roleCls = d.role === 'admin' ? 'role-admin' : 'role-caretaker';
+      const curPerson = userData.person || '';
       el.innerHTML = `
         <div class="staff-details">
           <div class="staff-name">${d.name}</div>
           <div class="staff-meta">${d.email}</div>
           <span class="staff-role-badge ${roleCls}">${(d.role||'').toUpperCase()}</span>
+          ${uid ? `<div style="margin-top:6px">
+            <select onchange="setStaffPerson('${uid}', this.value)" style="font-size:0.75rem;padding:3px 6px;border-radius:6px;background:var(--card2);border:1px solid var(--border);color:var(--text)">
+              <option value="">— assign person —</option>
+              <option value="karishma" ${curPerson==='karishma'?'selected':''}>Karishma</option>
+              <option value="sierra"   ${curPerson==='sierra'  ?'selected':''}>Sierra</option>
+              <option value="madison"  ${curPerson==='madison' ?'selected':''}>Madison</option>
+            </select>
+          </div>` : ''}
         </div>
         <button class="btn btn-danger btn-sm" onclick="deleteStaff('${doc.id}','${d.name}')">Remove</button>`;
       list.appendChild(el);
@@ -3986,6 +4630,7 @@ async function createStaff() {
   const role     = document.getElementById('ns-role').value;
   const tmpPwd   = document.getElementById('ns-pwd').value;
   const facility = document.getElementById('ns-facility').value;
+  const person   = document.getElementById('ns-person')?.value || null;
   const msgEl    = document.getElementById('ns-msg');
 
   if (!email || !name || !tmpPwd) { showMsg(msgEl, 'Fill in email, name, and temporary password.', true); return; }
@@ -3997,20 +4642,20 @@ async function createStaff() {
     const cred    = await secAuth.createUserWithEmailAndPassword(email, tmpPwd);
     const uid     = cred.user.uid;
 
+    const userDoc = { email, name, role, facility, createdAt: firebase.firestore.FieldValue.serverTimestamp(), createdBy: currentUser.uid };
+    if (person) userDoc.person = person;
+
     const batch = db.batch();
-    batch.set(db.collection('users').doc(uid), {
-      email, name, role, facility,
-      createdAt: firebase.firestore.FieldValue.serverTimestamp(),
-      createdBy: currentUser.uid
-    });
+    batch.set(db.collection('users').doc(uid), userDoc);
     batch.set(db.collection('staff').doc(), { email, name, role, facility, uid, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
     await batch.commit();
     await secAuth.signOut();
 
     showMsg(msgEl, `✅ Created! Share temp password: ${tmpPwd}`, false);
-    document.getElementById('ns-email').value = '';
-    document.getElementById('ns-name').value  = '';
-    document.getElementById('ns-pwd').value   = '';
+    document.getElementById('ns-email').value  = '';
+    document.getElementById('ns-name').value   = '';
+    document.getElementById('ns-pwd').value    = '';
+    if (document.getElementById('ns-person')) document.getElementById('ns-person').value = '';
     loadStaffList();
   } catch (e) { showMsg(msgEl, 'Error: ' + e.message, true); }
 }
@@ -4496,36 +5141,36 @@ const BOT_KB = [
     a:`**Pet Care** is a room in the Upstairs checklist 🐾. Tasks cover feeding and watering all animals:\n• Parakeets 🦜 · Pigeons 🕊️ · Tortoise 🐢 · Coco 🐕 · Doves\n\nComplete these tasks every shift.` },
 
   { k:['medication','medicine','dose','meds','pill','log med'],
-    a:`To log a medication given to Azlan, use the **Medication Log** section in the app (visible in the checklist tab). Enter the medication name, dose, and any notes.\n\nFor Azlan's specific medications and schedule, please ask your admin — this is kept private and shared during onboarding.` },
+    a:`To log a medication given to the child, use the **Medication Log** section in the app (visible in the checklist tab). Enter the medication name, dose, and any notes.\n\nFor the child's specific medications and schedule, please ask your admin — this is kept private and shared during onboarding.` },
 
   { k:['incident','log incident','poop','accident','fall','hurt'],
     a:`To log an incident:\n1. Find **Incidents Log** in the checklist tab\n2. Select type: 💩 Poop · 💧 Accident · 📌 Other\n3. Add a note about what happened\n4. Tap **Log Incident**\n\nAlways log every incident — this data is reviewed by admin.` },
 
   { k:['food log','log food','log meal','meal','lunch','dinner','breakfast','snack','log eating'],
-    a:`Use **Azlan's Food Log** in the checklist tab. Enter the meal name, quantity, and any notes. This helps admin track Azlan's nutrition and eating patterns.` },
+    a:`Use the **Food Log** in the checklist tab. Enter the meal name, quantity, and any notes. This helps admin track the child's nutrition and eating patterns.` },
 
   { k:['upstairs','downstairs','floor','which floor','what rooms','list of rooms'],
-    a:`**Upstairs rooms:** Azlan's Room 🛏️ · Azlan's Bathroom 🛁 · Asad's Room 🛏️ · Asad's Bathroom 🛁 · Hallways Upstairs 🚪 · Pet Care 🐾\n\n**Downstairs rooms:** Hallways 🚪 · Stairs 🪜 · Study Room 📚 · Living Room 🛋️ · Dining Area 🍽️ · Kitchen 🍳 · Office 💼 · Bathroom 🛁 · Final Checks ✅` },
+    a:`**Upstairs rooms:** Child's Room 🛏️ · Child's Bathroom 🛁 · Parent's Room 🛏️ · Parent's Bathroom 🛁 · Hallways Upstairs 🚪 · Pet Care 🐾\n\n**Downstairs rooms:** Hallways 🚪 · Stairs 🪜 · Study Room 📚 · Living Room 🛋️ · Dining Area 🍽️ · Kitchen 🍳 · Office 💼 · Bathroom 🛁 · Final Checks ✅` },
 
   { k:['daily report','weekly report','analytics','history','past shifts','report tab'],
     a:`**Reports** are in the 📅 Daily and 📊 Weekly tabs (admin only).\n\n• Daily: use ◀ ▶ arrows to browse any past date — shows all submitted rooms and any rooms that were missed\n• Weekly: shows a completion summary per staff member` },
 
-  // ── ABOUT AZLAN (admin: fill these in) ──
-  { k:['azlan','who is azlan','about azlan','tell me about azlan'],
-    a:`Azlan is the child in your care at the GRSCorp household. Detailed information about Azlan's background, personality, and needs is shared during your in-person onboarding by your admin. Please reach out to admin directly if you haven't received this.` },
+  // ── ABOUT THE CHILD (name comes from the private care profile) ──
+  { id:'about-child', k:['about the child','who is the child','tell me about the child'],
+    a:`This is the child in your care at the GRSCorp household. Detailed information about the child's background, personality, and needs is shared during your in-person onboarding by your admin. Please reach out to admin directly if you haven't received this.` },
 
   { k:['routine','schedule','daily routine','bedtime','wake up','sleep time','nap time','morning routine'],
-    a:`Azlan's daily routine details — wake time, meal times, activity schedule, and bedtime — are provided by admin during onboarding. Please ask your admin before your first shift if you haven't received the routine guide.` },
+    a:`The child's daily routine details — wake time, meal times, activity schedule, and bedtime — are provided by admin during onboarding. Please ask your admin before your first shift if you haven't received the routine guide.` },
 
   { k:['allerg','dietary','diet','cannot eat',"can't eat",'avoid food','food restriction'],
-    a:`⚠️ Azlan's dietary restrictions and allergies are important safety information. Please confirm these with your admin before preparing any food. **When in doubt, do not feed Azlan anything without checking first.**` },
+    a:`⚠️ The child's dietary restrictions and allergies are important safety information. Please confirm these with your admin before preparing any food. **When in doubt, do not feed the child anything without checking first.**` },
 
-  { k:['communication','talk to azlan','speak','language','verbal','nonverbal','interact'],
-    a:`Information about how to communicate with Azlan — including any speech, AAC devices, or behavioural strategies — is covered during onboarding. Please ask your admin for a communication guide before your first shift.` },
+  { k:['communication','talk to the child','speak','language','verbal','nonverbal','interact'],
+    a:`Information about how to communicate with the child — including any speech, AAC devices, or behavioural strategies — is covered during onboarding. Please ask your admin for a communication guide before your first shift.` },
 
   // ── EMERGENCY ──
   { k:['emergency','911','ambulance','hospital','medical emergency','call for help','life threatening','not breathing','unconscious'],
-    a:`🚨 **EMERGENCY STEPS:**\n1. **Call 911 immediately** for any life-threatening situation\n2. Stay with Azlan — keep them calm and safe\n3. Call admin right away\n4. Log the incident in the app after the situation is stable\n\nEmergency contact numbers are provided during onboarding — keep them saved in your phone.` },
+    a:`🚨 **EMERGENCY STEPS:**\n1. **Call 911 immediately** for any life-threatening situation\n2. Stay with the child — keep them calm and safe\n3. Call admin right away\n4. Log the incident in the app after the situation is stable\n\nEmergency contact numbers are provided during onboarding — keep them saved in your phone.` },
 
   { k:['emergency contact','who to call','contact number','admin number','phone number'],
     a:`Emergency contact numbers are provided by admin during onboarding. If you don't have them yet, ask admin before your first shift. Always call 911 first in a life-threatening situation.` },
@@ -4541,13 +5186,21 @@ const BOT_KB = [
     a:`For urgent issues, call admin directly (number given during onboarding). For non-urgent questions, post a Note in the app — admin checks notes regularly. You can also mark notes 🚨 Critical if you need a faster response.` },
 
   { k:['new','first shift','first day','just started','onboarding','getting started'],
-    a:`Welcome! Here's how to get started:\n1. Select your shift at the top of the checklist tab\n2. Work through each room and mark tasks\n3. Use Notes for anything important\n4. Submit each room when done\n\nCheck the Team Guide and ask your admin for Azlan's personal care details before your first shift. Don't hesitate to ask questions! 👋` },
+    a:`Welcome! Here's how to get started:\n1. Select your shift at the top of the checklist tab\n2. Work through each room and mark tasks\n3. Use Notes for anything important\n4. Submit each room when done\n\nCheck the Team Guide and ask your admin for the child's personal care details before your first shift. Don't hesitate to ask questions! 👋` },
 ];
 
-const BOT_WELCOME = `👋 Hi! I'm the **Nanny Assistant**.\n\nI can help with:\n• How to use the app\n• Azlan's routines & care\n• House rules & what to expect\n• Emergency steps\n\nWhat would you like to know?`;
+// ── AI CONFIGURATION ──────────────────────────────────────────────────────────
+// Set this to your deployed Azure Function URL once you've set it up.
+// Leave empty to use the keyword fallback below.
+const BOT_AI_ENDPOINT = 'https://grscorp-nanny-ai-func-ddaudkbybphag6df.westus3-01.azurewebsites.net/api/chat';
 
-let botOpen    = false;
-let botGreeted = false;
+const BOT_WELCOME = `👋 Hi! I'm **Spectra**, your Autism Care Companion.\n\nI can help with:\n• How to use the app\n• Routines & care\n• House rules & what to expect\n• Emergency steps\n\nWhat would you like to know?`;
+
+let botOpen     = false;
+let botGreeted  = false;
+let botHistory  = []; // { role: 'user'|'assistant', content: string }
+let spectraContextText  = null;  // cached log context sent with each message
+let spectraContextReady = false;
 
 function toggleBot() {
   botOpen = !botOpen;
@@ -4558,9 +5211,13 @@ function toggleBot() {
   btn.textContent = botOpen ? '✕' : '💬';
   if (botOpen && !botGreeted) {
     botGreeted = true;
+    botHistory = [];
     appendBotMsg(BOT_WELCOME, 'bot');
   }
-  if (botOpen) setTimeout(() => document.getElementById('bot-input')?.focus(), 100);
+  if (botOpen) {
+    initSpectraContext().catch(() => {});
+    setTimeout(() => document.getElementById('bot-input')?.focus(), 100);
+  }
 }
 
 function botInputKeydown(e) {
@@ -4574,12 +5231,36 @@ async function sendBotMessage() {
   input.value = '';
   input.style.height = 'auto';
   appendBotMsg(text, 'user');
+  botHistory.push({ role: 'user', content: text });
+
   const typing = appendBotTyping();
-  const delay  = 500 + Math.random() * 500;
-  await new Promise(r => setTimeout(r, delay));
+
+  let reply;
+  if (BOT_AI_ENDPOINT) {
+    try {
+      const res = await fetch(BOT_AI_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ messages: botHistory, mode: 'nanny', logContext: spectraContextText || '', careContext: careProfile.aiNotes || '' })
+      });
+      const data = await res.json();
+      reply = data.reply || data.error || "I couldn't get a response — please try again.";
+    } catch (e) {
+      reply = "I'm having trouble connecting right now. Try again in a moment, or post a Note in the app for your admin.";
+    }
+  } else {
+    // Fallback: keyword lookup until Azure endpoint is configured
+    await new Promise(r => setTimeout(r, 400 + Math.random() * 400));
+    reply = getBotReply(text);
+  }
+
   typing.remove();
-  const reply = getBotReply(text);
-  appendBotMsg(reply, 'bot');
+  const { cleanReply, action } = parseSpectraAction(reply);
+  appendBotMsg(cleanReply, 'bot');
+  botHistory.push({ role: 'assistant', content: cleanReply });
+  if (action) executeSpectraAction(action);
+  // Keep history from growing too large
+  if (botHistory.length > 20) botHistory = botHistory.slice(-20);
 }
 
 function getBotReply(msg) {
@@ -4613,17 +5294,265 @@ function appendBotTyping() {
   return div;
 }
 
-// ── AI INTEGRATION — wire up when ready ──────────────────────────
-// Replace getBotReply() with an async version that calls your AI:
-//
-// Azure OpenAI:
-//   POST https://YOUR_RESOURCE.openai.azure.com/openai/deployments/YOUR_MODEL/chat/completions?api-version=2024-02-01
-//   Headers: { 'api-key': 'YOUR_KEY', 'Content-Type': 'application/json' }
-//   Body: { messages: [{ role:'system', content: BOT_SYSTEM_PROMPT }, { role:'user', content: userMessage }] }
-//
-// Claude API (via Azure Function proxy to keep key server-side):
-//   POST https://YOUR_FUNCTION.azurewebsites.net/api/chat
-//   Body: { message: userMessage, systemPrompt: BOT_SYSTEM_PROMPT }
+// ── Spectra Log Context — IndexedDB incremental cache of Firestore logs ──────
+
+async function initSpectraContext() {
+  if (spectraContextReady) return;
+  try {
+    const idb = await _idbOpen('spectra-context', 1, _idbUpgrade);
+    const meta = await _idbGet(idb, 'meta', 'lastSync');
+    const lastSync = meta?.value || null;
+    await _spectraSyncFirestore(idb, lastSync);
+    spectraContextText  = await _spectraBuildText(idb);
+    spectraContextReady = true;
+  } catch (err) {
+    console.warn('[Spectra] context load failed', err);
+    spectraContextText  = '';
+    spectraContextReady = true;
+  }
+}
+
+function _idbUpgrade(e) {
+  const d = e.target.result;
+  if (!d.objectStoreNames.contains('daily-logs')) d.createObjectStore('daily-logs', { keyPath: 'date' });
+  if (!d.objectStoreNames.contains('meta'))       d.createObjectStore('meta',       { keyPath: 'key'  });
+}
+
+function _idbOpen(name, version, onUpgrade) {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open(name, version);
+    r.onupgradeneeded = onUpgrade;
+    r.onsuccess = e => res(e.target.result);
+    r.onerror   = () => rej(r.error);
+  });
+}
+
+function _idbGet(idb, store, key) {
+  return new Promise((res, rej) => {
+    const r = idb.transaction(store, 'readonly').objectStore(store).get(key);
+    r.onsuccess = () => res(r.result);
+    r.onerror   = () => rej(r.error);
+  });
+}
+
+function _idbGetAll(idb, store) {
+  return new Promise((res, rej) => {
+    const r = idb.transaction(store, 'readonly').objectStore(store).getAll();
+    r.onsuccess = () => res(r.result || []);
+    r.onerror   = () => rej(r.error);
+  });
+}
+
+function _idbPut(idb, store, data) {
+  return new Promise((res, rej) => {
+    const r = idb.transaction(store, 'readwrite').objectStore(store).put(data);
+    r.onsuccess = () => res();
+    r.onerror   = () => rej(r.error);
+  });
+}
+
+async function _spectraSyncFirestore(idb, lastSync) {
+  const today = localDateStr();
+
+  async function fetchByDate(collName) {
+    let q = db.collection(collName);
+    if (lastSync) q = q.where('date', '>=', lastSync);
+    const snap = await q.get();
+    return snap.docs.map(d => d.data());
+  }
+
+  async function fetchNotes() {
+    let q = db.collection('notes');
+    if (lastSync) q = q.where('timestamp', '>=', new Date(lastSync));
+    const snap = await q.get();
+    return snap.docs.map(d => {
+      const data = d.data();
+      const date = data.timestamp?.toDate
+        ? data.timestamp.toDate().toISOString().slice(0, 10)
+        : today;
+      return { ...data, date };
+    });
+  }
+
+  const [subs, meds, meals, sibs, laundry, notes] = await Promise.all([
+    fetchByDate('submissions'),
+    fetchByDate('medications'),
+    fetchByDate('foodlog'),
+    fetchByDate('sib'),
+    fetchByDate('laundry'),
+    fetchNotes()
+  ]);
+
+  const dayMap = {};
+  function ensureDay(date) {
+    if (!dayMap[date]) dayMap[date] = { date, subs: [], meds: [], meals: [], sibs: [], notes: [], laundry: [] };
+    return dayMap[date];
+  }
+
+  for (const x of subs.filter(x => x.facility === FACILITY))
+    ensureDay(x.date).subs.push({ shift: x.shift, room: x.room, user: x.userName, tasks: x.tasks });
+  for (const x of meds.filter(x => x.facility === FACILITY))
+    ensureDay(x.date).meds.push({ name: x.name, dose: x.dose, by: x.userName });
+  for (const x of meals.filter(x => x.facility === FACILITY))
+    ensureDay(x.date).meals.push({ meal: x.meal, qty: x.qty });
+  for (const x of sibs.filter(x => x.facility === FACILITY))
+    ensureDay(x.date).sibs.push({ type: x.typeLabel || x.type, dur: x.duration });
+  for (const x of laundry.filter(x => x.facility === FACILITY))
+    ensureDay(x.date).laundry.push({ type: x.typeLabel || x.type, cat: x.catLabel || x.category });
+  for (const x of notes.filter(x => x.facility === FACILITY))
+    ensureDay(x.date).notes.push({ text: x.text, crit: x.critical });
+
+  for (const [, dayData] of Object.entries(dayMap)) {
+    await _idbPut(idb, 'daily-logs', dayData);
+  }
+
+  await _idbPut(idb, 'meta', { key: 'lastSync', value: today });
+}
+
+async function _spectraBuildText(idb) {
+  const days = await _idbGetAll(idb, 'daily-logs');
+  if (!days.length) return '';
+  days.sort((a, b) => a.date.localeCompare(b.date));
+
+  const lines = ['=== GRSCORP CARE LOGS ==='];
+
+  for (const d of days) {
+    lines.push(`\n[${d.date}]`);
+
+    if (d.subs?.length) {
+      const byShift = {};
+      for (const s of d.subs) {
+        if (!byShift[s.shift]) byShift[s.shift] = { user: s.user, rooms: [] };
+        const yes = s.tasks?.filter(t => t.status === 'yes').length || 0;
+        const co  = s.tasks?.filter(t => t.status === 'carry-over').length || 0;
+        byShift[s.shift].rooms.push(`${s.room}(${yes}✓${co ? ','+co+'CO' : ''})`);
+      }
+      for (const [sh, v] of Object.entries(byShift))
+        lines.push(`  ${sh}(${v.user}): ${v.rooms.join(', ')}`);
+    }
+
+    if (d.meds?.length)
+      lines.push(`  Meds: ${d.meds.map(m => `${m.name}${m.dose ? '('+m.dose+')' : ''}/${m.by}`).join(', ')}`);
+
+    if (d.meals?.length)
+      lines.push(`  Meals: ${d.meals.map(m => `${m.meal}×${m.qty || 1}`).join(', ')}`);
+
+    if (d.sibs?.length)
+      lines.push(`  Behavior: ${d.sibs.map(s => `${s.type}${s.dur ? ' '+s.dur+'min' : ''}`).join(', ')}`);
+
+    if (d.notes?.length) {
+      const crits = d.notes.filter(n => n.crit).map(n => `🚨"${n.text.slice(0, 80)}"`);
+      const norml = d.notes.filter(n => !n.crit).map(n => `"${n.text.slice(0, 60)}"`);
+      const all   = [...crits, ...norml];
+      lines.push(`  Notes: ${all.slice(0, 6).join(' | ')}${all.length > 6 ? ` +(${all.length-6} more)` : ''}`);
+    }
+
+    if (d.laundry?.length)
+      lines.push(`  Laundry: ${d.laundry.map(l => `${l.cat}-${l.type}`).join(', ')}`);
+  }
+
+  return lines.join('\n');
+}
+
+// ── Spectra Action Execution — parse and run logged actions ──────
+
+function parseSpectraAction(reply) {
+  const m = reply.match(/<action\s([^/]+)\/>/s);
+  if (!m) return { cleanReply: reply, action: null };
+  const tagStr = m[1];
+  const action = {};
+  for (const attr of tagStr.matchAll(/(\w+)="([^"]*)"/g)) {
+    action[attr[1]] = attr[2];
+  }
+  const cleanReply = reply.replace(/<action\s[^/]+\/>/s, '').trim();
+  return { cleanReply, action };
+}
+
+async function executeSpectraAction(action) {
+  if (!currentUser || !db) return;
+  const today    = localDateStr();
+  const userName = currentUser.displayName || currentUser.email || 'Spectra';
+  const userId   = currentUser.uid;
+  const base     = { facility: FACILITY, date: today, userName, userId,
+                     timestamp: firebase.firestore.FieldValue.serverTimestamp() };
+  try {
+    switch (action.type) {
+      case 'log_medication':
+        await db.collection('medications').add({
+          ...base, name: action.name || '', dose: action.dose || '', notes: ''
+        });
+        showToast(`Logged med: ${action.name || 'medication'}`);
+        break;
+
+      case 'log_meal': {
+        const mealMap = {
+          breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner',
+          snack: 'Snack', drink: 'Drink', other: 'Other'
+        };
+        const meal = mealMap[action.meal?.toLowerCase()] || action.meal || 'Meal';
+        await db.collection('foodlog').add({
+          ...base, meal, qty: parseInt(action.qty) || 1, notes: ''
+        });
+        showToast(`Logged meal: ${meal}`);
+        break;
+      }
+
+      case 'log_sib': {
+        const sibLabels = {
+          'minor-sib': 'Minor SIB', 'major-sib': 'Major SIB',
+          tantrum: 'Tantrum', meltdown: 'Meltdown',
+          'elopement-attempt': 'Elopement Attempt',
+          poop: 'Bowel Movement', accident: 'Accident', other: 'Other'
+        };
+        const sibType = action.behavior || 'other';
+        await db.collection('sib').add({
+          ...base,
+          type: sibType,
+          typeLabel: sibLabels[sibType] || sibType,
+          duration: parseInt(action.duration) || 0,
+          notes: ''
+        });
+        showToast(`Logged: ${sibLabels[sibType] || sibType}`);
+        break;
+      }
+
+      case 'log_note':
+        await db.collection('notes').add({
+          ...base,
+          text: action.text || '',
+          critical: action.critical === 'true',
+          imageUrl: null,
+          acknowledged: false
+        });
+        showToast(action.critical === 'true' ? '🚨 Critical note logged' : 'Note logged');
+        break;
+
+      case 'log_laundry': {
+        const catMap = {
+          'wearable': 'Wearable Clothes', 'cleaning-cloths': 'Cleaning Cloths', 'linen': 'Linen & Bed Sheets'
+        };
+        const typeMap = { wash: 'Wash 🫧', dryer: 'Dryer 🌀', fold: 'Fold 👕' };
+        const cat  = action.category  || 'wearable';
+        const type = action.load_type || 'wash';
+        await db.collection('laundry').add({
+          ...base,
+          category: cat, catLabel: catMap[cat] || cat,
+          type, typeLabel: typeMap[type] || type
+        });
+        showToast(`Logged laundry: ${catMap[cat] || cat} — ${typeMap[type] || type}`);
+        break;
+      }
+
+      default:
+        console.warn('[Spectra] Unknown action type:', action.type);
+    }
+    spectraContextReady = false; // force context refresh on next open
+  } catch (err) {
+    console.error('[Spectra] Action failed:', err);
+    showToast('Could not log — please add it manually', true);
+  }
+}
+
 // ────────────────────────────────────────────────────────────────
 
 // ================================================================
@@ -4738,9 +5667,8 @@ function voiceParse(t) {
 
   // ── Medication ───────────────────────────────────────────
   const medMap = [
+    ...(careProfile.voiceMeds || []),
     { keys: ['magnesium', 'mag supplement', 'mag vitamin'], name: 'Magnesium 400 MG', icon: '🧲' },
-    { keys: ['clonidine', 'clonodine', 'clono', 'clonadin'], name: 'Clonodine HCL ER .1 MG', icon: '🌙' },
-    { keys: ['vraylar', 'vralar', 'vrarlay', 'vralar', 'braylar'], name: 'Vraylar 1.5 MG Cap', icon: '✨' },
     { keys: ['krill oil', 'krill'], name: 'Krill Oil', icon: '🐟' },
     { keys: ['fiber supplement', 'fiber sup', 'fiber'], name: 'Fiber Sup', icon: '🌾' },
     { keys: ['vitamin d', 'vitamin d3', 'vit d'], name: 'Vitamin D', icon: '🌞' },
@@ -4851,6 +5779,1277 @@ document.addEventListener('DOMContentLoaded', () => {
     if (ios)  ios.style.display  = 'block';
   }
 });
+
+// ── Care Log ───────────────────────────────────────────
+
+const FOOD_LIBRARY = [
+  { name: "K&N's chicken nugget",    unit: "nugget",  kcal: 50,  protein: 3.3, fat: 2.3, carbs: 3.7,  sodium: 150  },
+  { name: "Maggi 2-min Masala (75g)", unit: "pack",   kcal: 310, protein: 8,   fat: 11,  carbs: 45,   sodium: 980  },
+  { name: "Maggi Masala large (89g)", unit: "pack",   kcal: 400, protein: 8,   fat: 17,  carbs: 55,   sodium: 1160 },
+  { name: "French fries (small)",     unit: "serving",kcal: 230, protein: 3,   fat: 11,  carbs: 29,   sodium: 180  },
+  { name: "Homemade fries (air fried)", unit: "serving", kcal: 150, protein: 3, fat: 3,  carbs: 28,   sodium: 10   },
+  { name: "Cheese pizza slice",        unit: "slice",  kcal: 285, protein: 12, fat: 10, carbs: 36,   sodium: 600  },
+  { name: "Chips Ahoy Chewy",         unit: "cookie", kcal: 70,  protein: 0.5, fat: 3,   carbs: 10.5, sodium: 40   },
+  { name: "Ruffles Original (small / 1 oz)",  unit: "pack", kcal: 160, protein: 2, fat: 10, carbs: 15, sodium: 170 },
+  { name: "Ruffles Original (medium / 1.5 oz)",unit:"pack", kcal: 240, protein: 3, fat: 15, carbs: 23, sodium: 255 },
+  { name: "Ruffles Original (large / 2 oz)",  unit: "pack", kcal: 320, protein: 4, fat: 20, carbs: 30, sodium: 340 },
+  { name: "PediaSure Peptide 1.5",    unit: "mL",     kcal: 1.5, protein: 0.045,fat:0.061,carbs:0.17, sodium: 0    },
+  { name: "Kinder Bueno Mini",         unit: "bar",    kcal: 54,  protein: 0.9, fat: 3.3, carbs: 5.1,  sodium: 15   },
+  { name: "McDonald's Large Fries",   unit: "serving",kcal: 490, protein: 6,   fat: 23,  carbs: 66,   sodium: 400  },
+  { name: "Cheetos Crunchy (large bag / 1 oz serving)", unit: "serving", kcal: 160, protein: 2, fat: 10, carbs: 15, sodium: 230 },
+  { name: "Cheetos Flamin' Hot Crunchy (large bag / 1 oz serving)", unit: "serving", kcal: 160, protein: 2, fat: 10, carbs: 15, sodium: 250 },
+];
+
+// ── Person schedules (from household checklist) ─────────────────
+const PERSON_SCHEDULES = {
+  karishma: {
+    offDays: [1, 2],
+    schedule: {
+      3: { label: 'Wed · 7 AM – 7 PM', tasks: [
+        'Azlan: you have him all day, including routine, food and meals. Log his meals and incidents as they happen.',
+        'Wake, hygiene, dressing, breakfast for Azlan.',
+        'Clean the rooms you can while Azlan is in a session or settled. Check each room first.',
+        'Final Checks: food supplies, at least 5 filled water bottles.',
+        'From 5 PM, Sierra is on. You have Azlan; she cleans.',
+        'Clothing and shoes outside: pick up.',
+        'Clock out at 7 PM.',
+      ]},
+      4: { label: 'Thu · 7 AM – 7 PM', tasks: ['Same as Wednesday — Azlan all day, clean rooms when he is settled, Final Checks by end of shift.'] },
+      5: { label: 'Fri · 7 AM – 7 PM', tasks: [
+        'Azlan: you take him in the morning. From 3 PM, Madison is on and has more of his time.',
+        'Clean the rooms Madison is not cleaning. Check each room first.',
+        'Final Checks: food supplies, water bottles.',
+        'Clothing and shoes outside: pick up.',
+      ]},
+      6: { label: 'Sat · 7 AM – 7 PM', tasks: [
+        'Azlan: you take him before 9 AM. From 9 AM, Madison is on and has more of his time.',
+        'Clean the rooms Madison is not cleaning. Check each room first.',
+        'Final Checks: food supplies, water bottles.',
+        'Clothing and shoes outside: pick up.',
+      ]},
+      0: { label: 'Sun · 7 AM – 7 PM', tasks: ['Same as Saturday — Azlan before 9 AM, Madison takes over, clean remaining rooms, Final Checks.'] },
+    }
+  },
+  sierra: {
+    offDays: [0, 6],
+    schedule: {
+      1: { label: 'Mon · 8 AM – 4 PM', tasks: [
+        '8–10 AM, alone with Azlan: Azlan first (wake, dress, breakfast, routine).',
+        "After Azlan, clean upstairs first: Asad's Room, Asad's Bathroom, Guest Room, Office, Study Room, Child's Room, Child's Bathroom, Hallways Upstairs, Stairs.",
+        '10 AM–2 PM, Fatama (BT) is here: assist Azlan with the BT. Clean the rest of the house when not needed.',
+        '2–4 PM, Shelby (BT) is here: assist Azlan with the BT. Clean the rest of the house.',
+        'Deep clean: move furniture, clean behind and under it.',
+        'Garage (weekly, Monday): organize clothing, shoes and everything when Azlan is with the BT.',
+        'Downstairs: Living Room, Dining Area, Kitchen, Hallways Downstairs, Downstairs Bathroom, Pet Care, Final Checks.',
+        'Clothing and shoes outside: pick up.',
+        'Clock in and out in the AIMS app.',
+      ]},
+      2: { label: 'Tue · 8 AM – 4 PM', tasks: [
+        'Same as Monday, except no garage. Deep clean upstairs first, then downstairs.',
+        'Clock in and out in the AIMS app.',
+      ]},
+      3: { label: 'Wed · 5 PM – 10 PM', tasks: [
+        'Asad takes care of Azlan. You keep an eye on him and do not take over his care.',
+        'Until 7 PM, Karishma is also on. She has Azlan; you clean.',
+        'Deep clean the rooms assigned in the nanny app.',
+        'Clean the rooms that are not already clean. Check each room first.',
+        'Take your break when a BT is in the house, if one is.',
+        'Clothing and shoes outside: pick up.',
+        'Clock in and out in the AIMS app.',
+      ]},
+      4: { label: 'Thu · 5 PM – 10 PM', tasks: ['Same as Wednesday.', 'Clock in and out in the AIMS app.'] },
+      5: { label: 'Fri · 5 PM – 10 PM', tasks: [
+        'Madison is on and has more of Azlan\'s time than you while you overlap. You clean.',
+        'Deep clean the rooms assigned in the nanny app.',
+        'Clean the rooms that are not already clean. Check each room first.',
+        'Clothing and shoes outside: pick up.',
+        'Clock in and out in the AIMS app.',
+      ]},
+    }
+  },
+  madison: {
+    offDays: [3, 4],
+    schedule: {
+      1: { label: 'Mon · 4 PM – 10 PM', tasks: [
+        'Clock in at 4 PM, after Sierra leaves.',
+        'Azlan: you have him, including routine and the evening schedule. Azlan comes first.',
+        'After Azlan is settled, clean the rooms that are not already clean. Check each room first.',
+        'Laundry Log: every load, wash, dryer and fold.',
+        'Supplies list: check before you leave and add anything low.',
+        'Clothing and shoes outside: pick up.',
+        'Clock out at 10 PM.',
+      ]},
+      2: { label: 'Tue · 4 PM – 10 PM', tasks: ['Same as Monday.'] },
+      5: { label: 'Fri · 3 PM – 10 PM', tasks: [
+        'Karishma is on until 7 PM. You have more of Azlan\'s time than she does.',
+        'Azlan: 3–4:30 PM, then 5–10 PM (per roster).',
+        '30-minute unpaid break at 7 PM (Sierra on).',
+        'Clean rooms not being cleaned by Sierra or Karishma. Check each room first.',
+        'Laundry Log: every load, wash, dryer and fold.',
+        'Supplies list: check before you leave.',
+        'Clothing and shoes outside: pick up.',
+        'Clock in and out in the AIMS app.',
+      ]},
+      6: { label: 'Sat · 8 AM – 7 PM', tasks: [
+        'Karishma is on. You have more of Azlan\'s time than she does.',
+        'Azlan: 8 AM–2 PM, then 2:30–7 PM (per roster).',
+        '30-minute unpaid break at 2 PM (Karishma on).',
+        'Clean rooms not being cleaned by Karishma. Check each room first.',
+        'Laundry Log: every load, wash, dryer and fold.',
+        'Clothing and shoes outside: pick up.',
+        'Clock in and out in the AIMS app.',
+      ]},
+      0: { label: 'Sun · 9 AM – 7 PM', tasks: [
+        'Same as Saturday, starting at 9 AM.',
+        'Azlan: 9 AM–2 PM, then 2:30–7 PM (per roster).',
+        '30-minute unpaid break at 2 PM (Karishma on).',
+        'Laundry Log: every load, wash, dryer and fold.',
+        'Clothing and shoes outside: pick up.',
+        'Clock in and out in the AIMS app.',
+      ]},
+    }
+  }
+};
+
+function renderPersonSchedule() {
+  const card = document.getElementById('person-schedule-card');
+  if (!card) return;
+  const person = currentData?.person;
+  if (!person || currentData?.role === 'admin') { card.innerHTML = ''; return; }
+  const ps  = PERSON_SCHEDULES[person];
+  if (!ps) { card.innerHTML = ''; return; }
+  const dow  = new Date().getDay();
+  const name = person.charAt(0).toUpperCase() + person.slice(1);
+  if (ps.offDays.includes(dow)) {
+    card.innerHTML = `<div style="margin:0 0 14px;padding:10px 14px;background:rgba(255,140,0,0.08);border:1px solid rgba(255,140,0,0.3);border-radius:10px;font-size:0.85rem;color:var(--orange)">
+      🏖️ ${name} — you're off today. Select a shift below if you're covering.
+    </div>`;
+    return;
+  }
+  const sched = ps.schedule[dow];
+  if (!sched) { card.innerHTML = ''; return; }
+  card.innerHTML = `<div style="margin:0 0 14px;padding:12px 14px;background:rgba(0,229,160,0.08);border:1px solid rgba(0,229,160,0.25);border-radius:10px">
+    <div style="font-weight:700;font-size:0.88rem;color:var(--mint);margin-bottom:8px">📋 ${name} · ${sched.label}</div>
+    <ul style="margin:0;padding-left:18px;color:var(--text);font-size:0.82rem;line-height:1.6">
+      ${sched.tasks.map(t => `<li>${t}</li>`).join('')}
+    </ul>
+  </div>`;
+}
+
+async function setStaffPerson(uid, person) {
+  try {
+    await db.collection('users').doc(uid).set({ person: person || null }, { merge: true });
+    showToast(person ? `Assigned as ${person.charAt(0).toUpperCase() + person.slice(1)}` : 'Person cleared');
+  } catch(e) { showToast('Could not update: ' + e.message, true); }
+}
+
+function populateFoodLogDropdown() {
+  const sel = document.getElementById('food-item-sel');
+  if (!sel || sel.options.length > 1) return; // already populated
+  FOOD_LIBRARY.forEach(f => {
+    const opt = document.createElement('option');
+    opt.value = f.name;
+    opt.textContent = f.name;
+    sel.appendChild(opt);
+  });
+}
+
+function fmt12(t) {
+  if (!t) return '';
+  const [h, m] = t.split(':').map(Number);
+  return `${h % 12 || 12}:${String(m).padStart(2,'0')} ${h < 12 ? 'AM' : 'PM'}`;
+}
+
+// ── Care History ──
+
+let careHistoryLoaded = false;
+let feedStartedAt = null;      // { time:'HH:MM', ms:timestamp } when timer running
+let feedTimerInterval = null;
+
+function loadCareHistoryOnce() {
+  if (careHistoryLoaded) return;
+  careHistoryLoaded = true;
+  const el = document.getElementById('cl-history-content');
+  if (el) el.innerHTML = '<div style="color:var(--muted);font-size:0.84rem">Loading history…</div>';
+  Promise.all([
+    db.collection('care_feeds').where('facility','==',FACILITY).get()
+      .catch(()=>({docs:[]})),
+    db.collection('care_food').where('facility','==',FACILITY).get()
+      .catch(()=>({docs:[]})),
+    db.collection('care_fluids').where('facility','==',FACILITY).get()
+      .catch(()=>({docs:[]})),
+  ]).then(([feeds, food, fluids]) => {
+    const days = {};
+    const getDay = date => {
+      if (!days[date]) days[date] = { feedML:0, feedKcal:0, feedProtein:0, foodKcal:0, foodProtein:0, vomitML:0, vomitFeedML:0, feedCount:0 };
+      return days[date];
+    };
+    feeds.docs.forEach(d => {
+      const r = d.data(); if (!r.date) return;
+      const day = getDay(r.date);
+      day.feedML      += r.formulaML_given || 0;
+      day.feedKcal    += r.feedKcal        || 0;
+      day.feedProtein += r.feedProtein     || 0;
+      day.feedCount   += 1;
+    });
+    food.docs.forEach(d => {
+      const r = d.data(); if (!r.date) return;
+      const day = getDay(r.date);
+      day.foodKcal    += (r.kcal    || 0);
+      day.foodProtein += (r.protein || 0);
+    });
+    fluids.docs.forEach(d => {
+      const r = d.data(); if (!r.date || r.type !== 'vomit') return;
+      const day = getDay(r.date);
+      day.vomitML     += r.volumeML  || 0;
+      day.vomitFeedML += r.feedML    || 0;
+    });
+    renderCareHistory(days);
+  }).catch(e => {
+    const el = document.getElementById('cl-history-content');
+    if (el) el.innerHTML = `<div style="color:var(--coral)">Could not load history: ${e.message}</div>`;
+  });
+}
+
+function renderCareHistory(days) {
+  const el = document.getElementById('cl-history-content');
+  if (!el) return;
+  const sorted = Object.keys(days).sort((a,b) => b.localeCompare(a)).slice(0, 60);
+  if (!sorted.length) { el.innerHTML = '<div style="color:var(--muted);font-size:0.84rem">No care data logged yet.</div>'; return; }
+  const goal  = careSettings.calorieGoal  || 1800;
+  const pGoal = careSettings.proteinGoalG || 54;
+
+  // ── analysis stats ──
+  const daysWithFeeds = sorted.filter(d => days[d].feedCount > 0);
+  const avgFeeds   = daysWithFeeds.length ? (daysWithFeeds.reduce((s,d)=>s+days[d].feedCount,0)/daysWithFeeds.length).toFixed(1) : 0;
+  const avgFeedML  = daysWithFeeds.length ? Math.round(daysWithFeeds.reduce((s,d)=>s+(days[d].feedML||0),0)/daysWithFeeds.length) : 0;
+  const avgMlPerFeed = daysWithFeeds.length ? Math.round(daysWithFeeds.reduce((s,d)=>s+(days[d].feedCount?days[d].feedML/days[d].feedCount:0),0)/daysWithFeeds.length) : 0;
+  const avgTotalKcal = sorted.length ? Math.round(sorted.reduce((s,date)=>{
+    const d=days[date]; const vk=(d.vomitFeedML||0)*1.5;
+    return s + d.feedKcal + d.foodKcal - vk;
+  },0)/sorted.length) : 0;
+  const mlNeededPerFeed = avgFeeds > 0 ? Math.round(1200 / parseFloat(avgFeeds)) : '—';
+  const shortfall = goal - avgTotalKcal;
+
+  const analysisColor = shortfall > 200 ? 'var(--coral)' : shortfall > 50 ? 'var(--yellow)' : 'var(--mint)';
+  const analysis = `
+    <div style="background:rgba(255,255,255,0.05);border-radius:8px;padding:12px;margin-bottom:12px;font-size:0.83rem;line-height:1.8">
+      <div style="font-weight:700;font-size:0.85rem;margin-bottom:6px;color:var(--yellow)">📊 Feed Analysis (${daysWithFeeds.length} days with tube feeds)</div>
+      <div>Avg feeds/day: <strong>${avgFeeds}</strong> &nbsp;·&nbsp; Avg mL/feed: <strong>${avgMlPerFeed} mL</strong> &nbsp;·&nbsp; Avg total tube mL: <strong>${avgFeedML} mL/day</strong></div>
+      <div>Avg total kcal/day: <strong style="color:${analysisColor}">${avgTotalKcal} kcal</strong> vs goal <strong>${goal} kcal</strong>
+        ${shortfall > 0 ? `<span style="color:var(--coral)"> — short by ${shortfall} kcal/day</span>` : '<span style="color:var(--mint)"> ✅</span>'}
+      </div>
+      <div style="margin-top:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,0.08)">
+        <span style="color:var(--muted)">To hit 1200 mL/day (1800 kcal) from tube feeds:</span>
+        <span style="color:var(--mint)"> ${avgFeeds} feeds × <strong>${mlNeededPerFeed} mL</strong> per feed</span>
+        ${avgMlPerFeed < mlNeededPerFeed ? `<span style="color:var(--orange)"> (currently ${avgMlPerFeed} mL — increase by ${mlNeededPerFeed-avgMlPerFeed} mL/feed)</span>` : ''}
+      </div>
+    </div>`;
+
+  const rows = sorted.map(date => {
+    const d = days[date];
+    const vomitKcal = (d.vomitFeedML || 0) * 1.5;
+    const vomitProt = (d.vomitFeedML || 0) * 0.045;
+    const totalKcal = d.feedKcal + d.foodKcal - vomitKcal;
+    const totalProt = d.feedProtein + d.foodProtein - vomitProt;
+    const pct = Math.round(totalKcal / goal * 100);
+    const pctClass = pct >= 90 ? 'cl-hist-goal-met' : pct >= 60 ? 'cl-hist-goal-part' : 'cl-hist-goal-miss';
+    const pctIcon  = pct >= 90 ? '✅' : pct >= 60 ? '⚠️' : '❌';
+    const dateObj  = new Date(date + 'T12:00:00');
+    const dateLabel = dateObj.toLocaleDateString('en-US', { weekday:'short', month:'short', day:'numeric' });
+    const isToday  = date === localDateStr();
+    const mlPerFeed = d.feedCount ? Math.round(d.feedML/d.feedCount) : 0;
+    return `<tr class="cl-hist-row" onclick="jumpToHistoryDate('${date}')">
+      <td class="cl-hist-date">${isToday ? '📍 Today' : dateLabel}</td>
+      <td>${d.feedCount ? `${d.feedCount}× · ${Math.round(d.feedML)} mL` : '—'}</td>
+      <td style="color:var(--muted);font-size:0.78rem">${mlPerFeed ? mlPerFeed+' mL/feed' : '—'}</td>
+      <td>${Math.round(totalKcal)} kcal</td>
+      <td>${totalProt.toFixed(1)}g</td>
+      <td class="${pctClass}">${pctIcon} ${pct}%</td>
+      ${d.vomitML ? `<td style="color:var(--coral)">🤢 ${Math.round(d.vomitML)} mL</td>` : '<td style="color:var(--muted)">—</td>'}
+    </tr>`;
+  }).join('');
+  el.innerHTML = analysis + `
+    <div style="overflow-x:auto">
+    <table class="cl-hist-table">
+      <thead><tr>
+        <th>Date</th><th>Feeds · Total mL</th><th>mL/feed</th><th>Total kcal</th><th>Protein</th><th>Goal %</th><th>Vomit</th>
+      </tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+    </div>
+    <div style="font-size:0.72rem;color:var(--muted);margin-top:8px">Tap any row to view that day · First entry: ${sorted[sorted.length-1]}</div>`;
+}
+
+function jumpToHistoryDate(date) {
+  careDate = date;
+  careLogLoadedDate = null;
+  toggleCLSection('history');
+  loadCareLog();
+  window.scrollTo(0, 0);
+}
+
+// Real values live in Firestore (facilities/<facility>.careSettings), loaded after sign-in.
+let careSettings = {
+  weightKg: null, heightCm: null, calorieGoal: 1800, proteinGoalG: 54,
+  fluidGoalML: null, maxBolusMl: 300, minFormulaML: null,
+  feedingAccess: 'NG', sodiumLimitMg: 1800,
+  feedRateMlHr: 150, feedIntervalHrs: 4
+};
+let careDate = localDateStr();
+let careLogLoadedDate = null; // tracks which date is currently in memory
+let clFoodEntries = [], clFeedEntries = [], clGlucoseEntries = [], clFluidEntries = [], clUrineEntries = [], clVomitEntries = [], clMedEntries = [], clVitalsEntries = [];
+let selectedCLMedName = 'other';
+
+async function loadCareLog() {
+  if (!careDate) careDate = localDateStr();
+  renderCLDateLabel();
+  restoreFeedTimerFromStorage();
+  await loadCareSettings();
+  populateFoodLibrarySelect();
+  setDefaultTimes();
+  const byTime = (a,b) => (a.time||'').localeCompare(b.time||'');
+  const [food, feeds, glucose, fluids, meds, vitals] = await Promise.all([
+    db.collection('care_food').where('facility','==',FACILITY).where('date','==',careDate).get()
+      .catch(e=>{console.error('[CareLog] care_food load failed:',e);return{docs:[]}}),
+    db.collection('care_feeds').where('facility','==',FACILITY).where('date','==',careDate).get()
+      .catch(e=>{console.error('[CareLog] care_feeds load failed:',e);return{docs:[]}}),
+    db.collection('care_glucose').where('facility','==',FACILITY).where('date','==',careDate).get()
+      .catch(e=>{console.error('[CareLog] care_glucose load failed:',e);return{docs:[]}}),
+    db.collection('care_fluids').where('facility','==',FACILITY).where('date','==',careDate).get()
+      .catch(e=>{console.error('[CareLog] care_fluids load failed:',e);return{docs:[]}}),
+    db.collection('medications').where('facility','==',FACILITY).where('date','==',careDate).get()
+      .catch(e=>{console.error('[CareLog] medications load failed:',e);return{docs:[]}}),
+    db.collection('care_vitals').where('facility','==',FACILITY).where('date','==',careDate).get()
+      .catch(e=>{console.error('[CareLog] care_vitals load failed:',e);return{docs:[]}}),
+  ]);
+  clFoodEntries    = food.docs.map(d   => ({id:d.id,...d.data()})).sort(byTime);
+  clFeedEntries    = feeds.docs.map(d  => ({id:d.id,...d.data()})).sort((a,b)=>(a.startTime||'').localeCompare(b.startTime||''));
+  clGlucoseEntries = glucose.docs.map(d=> ({id:d.id,...d.data()})).sort(byTime);
+  const allFluids  = fluids.docs.map(d => ({id:d.id,...d.data()})).sort(byTime);
+  clFluidEntries   = allFluids.filter(d => d.type === 'fluid');
+  clUrineEntries   = allFluids.filter(d => d.type === 'urine');
+  clVomitEntries   = allFluids.filter(d => d.type === 'vomit');
+  clMedEntries     = meds.docs.map(d => ({id:d.id,...d.data()})).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
+  clVitalsEntries  = vitals.docs.map(d => ({id:d.id,...d.data()})).sort(byTime);
+  careLogLoadedDate = careDate;
+  careHistoryLoaded = false; // force history refresh next time it's opened
+  renderAllCL();
+}
+
+function renderAllCL() {
+  renderCLFood();
+  renderCLFeeds();
+  renderCLGlucose();
+  renderCLVitals();
+  renderCLOutput();
+  renderCLVomit();
+  renderCLMeds();
+  renderCLSummary();
+}
+
+function renderCLDateLabel() {
+  const el = document.getElementById('cl-date-label');
+  if (!el) return;
+  const d = new Date(careDate + 'T12:00:00');
+  el.textContent = d.toLocaleDateString('en-US', { weekday:'short', month:'short', day:'numeric' });
+  const nextBtn = document.getElementById('cl-next-btn');
+  if (nextBtn) nextBtn.disabled = careDate >= localDateStr();
+}
+
+function stepCareDate(dir) {
+  const d = new Date(careDate + 'T12:00:00');
+  d.setDate(d.getDate() + dir);
+  const nd = d.toISOString().split('T')[0];
+  if (nd > localDateStr()) return;
+  careDate = nd;
+  loadCareLog();
+}
+
+function jumpCareToday() {
+  careDate = localDateStr();
+  loadCareLog();
+}
+
+function setDefaultTimes() {
+  const now = new Date().toTimeString().slice(0,5);
+  ['cf-time','cg-time','cv2-time','cfl-time','cup-time'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el && !el.value) el.value = now;
+  });
+  // If feed timer is running use its start time, else current time
+  const startEl = document.getElementById('cfd-start');
+  if (startEl && !startEl.value) startEl.value = feedStartedAt ? feedStartedAt.time : now;
+  const rateEl = document.getElementById('cfd-rate');
+  if (rateEl && !rateEl.value) rateEl.value = careSettings.feedRateMlHr || 150;
+  const planEl = document.getElementById('cfd-planned');
+  if (planEl && !planEl.value) planEl.value = careSettings.maxBolusMl || 200;
+  calcFeedEndTime();
+}
+
+function populateFoodLibrarySelect() {
+  const sel = document.getElementById('cf-item');
+  if (!sel || sel.options.length > 1) return;
+  FOOD_LIBRARY.forEach(f => {
+    const o = document.createElement('option');
+    o.value = f.name;
+    o.textContent = `${f.name} (${f.kcal} kcal/${f.unit})`;
+    sel.appendChild(o);
+  });
+}
+
+function clFoodItemChanged() {
+  const sel = document.getElementById('cf-item');
+  const custom = document.getElementById('cf-custom');
+  if (sel.value) custom.value = '';
+}
+
+// ── Food by mouth ──
+
+async function addCLFood() {
+  const itemName = document.getElementById('cf-custom').value.trim() ||
+                   document.getElementById('cf-item').value;
+  const amount   = parseFloat(document.getElementById('cf-amount').value) || 1;
+  const pct      = parseInt(document.getElementById('cf-pct').value);
+  const time     = document.getElementById('cf-time').value || new Date().toTimeString().slice(0,5);
+  if (!itemName) { alert('Please select or type a food item.'); return; }
+
+  const lib = FOOD_LIBRARY.find(f => f.name === itemName) || {};
+  const entry = {
+    facility: FACILITY, date: careDate,
+    item: itemName, amount, pctEaten: pct, time,
+    kcal:    (lib.kcal    || 0) * amount * pct / 100,
+    protein: (lib.protein || 0) * amount * pct / 100,
+    fat:     (lib.fat     || 0) * amount * pct / 100,
+    sodium:  (lib.sodium  || 0) * amount * pct / 100,
+    unit:    lib.unit || '',
+    loggedBy: currentData?.name || 'admin',
+    timestamp: firebase.firestore.FieldValue.serverTimestamp()
+  };
+  try {
+    const ref = await db.collection('care_food').add(entry);
+    clFoodEntries.push({ id: ref.id, ...entry });
+    clFoodEntries.sort((a,b) => (a.time||'').localeCompare(b.time||''));
+    document.getElementById('cf-item').value = '';
+    document.getElementById('cf-custom').value = '';
+    document.getElementById('cf-amount').value = '1';
+    renderCLFood();
+    renderCLSummary();
+    updateNextFeedBanner(); // meal may push next tube feed time
+  } catch(e) { alert('Could not save food entry: ' + e.message); console.error(e); }
+}
+
+function renderCLFood() {
+  const list = document.getElementById('cl-food-list');
+  const badge = document.getElementById('cl-food-badge');
+  if (!list) return;
+  if (!clFoodEntries.length) { list.innerHTML = '<div style="color:var(--muted);font-size:0.84rem">No food logged yet.</div>'; badge.style.display='none'; return; }
+  badge.textContent = clFoodEntries.length;
+  badge.style.display = '';
+  list.innerHTML = clFoodEntries.map(e => `
+    <div class="cl-entry">
+      <div class="cl-entry-main">
+        <strong>${e.item}</strong> × ${e.amount}${e.unit?' '+e.unit:''} — ${e.pctEaten}% eaten
+        <br><span style="color:var(--muted);">${e.kcal.toFixed(0)} kcal · ${e.protein.toFixed(1)}g protein · ${e.sodium.toFixed(0)}mg sodium</span>
+      </div>
+      <span class="cl-entry-time">${fmt12(e.time)}</span>
+      <button class="cl-entry-del" onclick="deleteCLEntry('care_food','${e.id}','food')">✕</button>
+    </div>`).join('');
+}
+
+// ── Tube feeds ──
+
+function autoDetectFeedDate() {
+  const start = document.getElementById('cfd-start')?.value;
+  const dateEl = document.getElementById('cfd-date');
+  if (!start || !dateEl) return;
+  const [sh, sm] = start.split(':').map(Number);
+  const now = new Date();
+  const startMins = sh * 60 + sm;
+  const nowMins = now.getHours() * 60 + now.getMinutes();
+  // If start time appears > 2 hrs ahead of now (e.g. 9:30 PM entered at 12:30 AM) → yesterday
+  dateEl.value = (startMins > nowMins + 120) ? 'prev' : 'today';
+}
+
+async function addCLFeed() {
+  const planned  = parseFloat(document.getElementById('cfd-planned').value) || 0;
+  const given    = parseFloat(document.getElementById('cfd-given').value) || 0;
+  const flush    = parseFloat(document.getElementById('cfd-flush').value) || 0;
+  const rate     = parseFloat(document.getElementById('cfd-rate').value) || careSettings.feedRateMlHr || 150;
+  const start    = document.getElementById('cfd-start').value;
+  const end      = document.getElementById('cfd-end').value;
+  const head     = document.getElementById('cfd-head').value;
+  const problems = document.getElementById('cfd-problems').value;
+  if (!given && !planned) { alert('Please enter the feed volume.'); return; }
+
+  // Determine which date this feed belongs to
+  const dateShift = document.getElementById('cfd-date').value;
+  let feedDate = careDate;
+  if (dateShift === 'prev') {
+    const d = new Date(careDate + 'T12:00:00');
+    d.setDate(d.getDate() - 1);
+    feedDate = d.toISOString().split('T')[0];
+  }
+
+  const feedKcal    = given * 1.5;
+  const feedProtein = given * 0.045;
+  const entry = {
+    facility: FACILITY, date: feedDate,
+    startTime: start, endTime: end, rateMlHr: rate,
+    formulaML_planned: planned, formulaML_given: given,
+    flushML: flush, headRaised: head, problems,
+    feedKcal, feedProtein, fluidML: given + flush,
+    loggedBy: currentData?.name || 'admin',
+    timestamp: firebase.firestore.FieldValue.serverTimestamp()
+  };
+  if (problems === 'tube-out') {
+    showCLWarning('🚨 TUBE OUT — Tube came out! Log to inform the team and call the nurse or ER immediately.');
+  }
+  try {
+    const ref = await db.collection('care_feeds').add(entry);
+    if (feedDate === careDate) {
+      clFeedEntries.push({ id: ref.id, ...entry });
+      clFeedEntries.sort((a,b) => (a.startTime||'').localeCompare(b.startTime||''));
+    }
+    // Clear feed timer
+    feedStartedAt = null;
+    if (feedTimerInterval) { clearInterval(feedTimerInterval); feedTimerInterval = null; }
+    try { localStorage.removeItem('nanny_feedTimer'); } catch(e) {}
+    const timerBtn = document.getElementById('cfd-timer-btn');
+    if (timerBtn) { timerBtn.textContent = '▶ Start feed timer'; timerBtn.style.borderColor = 'var(--blue)'; timerBtn.style.color = 'var(--blue)'; }
+    document.getElementById('cfd-planned').value = careSettings.maxBolusMl || 200;
+    document.getElementById('cfd-given').value = '';
+    document.getElementById('cfd-flush').value = '';
+    document.getElementById('cfd-problems').value = 'none';
+    document.getElementById('cfd-end').value = '';
+    document.getElementById('cfd-date').value = 'today';
+    calcFeedEndTime();
+    renderCLFeeds();
+    renderCLSummary();
+    if (feedDate !== careDate) {
+      alert(`✅ Feed saved to ${feedDate} (previous night).\nSwitch to that date in the Care Log to view it.`);
+    }
+  } catch(e) { alert('Could not save feed entry: ' + e.message); console.error(e); }
+}
+
+function calcFeedEndTime() {
+  const start   = document.getElementById('cfd-start')?.value;
+  const planned = parseFloat(document.getElementById('cfd-planned')?.value) || 0;
+  const rate    = parseFloat(document.getElementById('cfd-rate')?.value) || careSettings.feedRateMlHr || 150;
+  if (!start || !planned || !rate) return;
+  const [sh, sm] = start.split(':').map(Number);
+  const durationMins = Math.round((planned / rate) * 60);
+  const totalMins = sh * 60 + sm + durationMins;
+  const eh = Math.floor(totalMins / 60) % 24;
+  const em = totalMins % 60;
+  const endEl = document.getElementById('cfd-end');
+  if (endEl) endEl.value = `${String(eh).padStart(2,'0')}:${String(em).padStart(2,'0')}`;
+}
+
+function toggleFeedTimer() {
+  if (feedStartedAt) cancelFeedTimer(); else startFeedTimer();
+}
+
+function startFeedTimer() {
+  if (feedStartedAt) return; // already running
+  const now = new Date();
+  const hh = String(now.getHours()).padStart(2,'0');
+  const mm = String(now.getMinutes()).padStart(2,'0');
+  const plannedML = parseFloat(document.getElementById('cfd-planned')?.value) || careSettings.maxBolusMl || 300;
+  const rateMlHr  = parseFloat(document.getElementById('cfd-rate')?.value)    || careSettings.feedRateMlHr || 150;
+  feedStartedAt = { time: `${hh}:${mm}`, ms: now.getTime(), plannedML, rateMlHr };
+  try { localStorage.setItem('nanny_feedTimer', JSON.stringify(feedStartedAt)); } catch(e) {}
+  // Pre-fill start time in the feed form
+  const startEl = document.getElementById('cfd-start');
+  if (startEl) { startEl.value = feedStartedAt.time; calcFeedEndTime(); }
+  if (feedTimerInterval) clearInterval(feedTimerInterval);
+  feedTimerInterval = setInterval(updateFeedTimerDisplay, 1000);
+  updateFeedTimerDisplay();
+}
+
+function restoreFeedTimerFromStorage() {
+  try {
+    const saved = localStorage.getItem('nanny_feedTimer');
+    if (!saved) return;
+    const data = JSON.parse(saved);
+    if (!data || !data.time || !data.ms) return;
+    // Only restore if started within the last 12 hours
+    if (Date.now() - data.ms > 12 * 60 * 60 * 1000) {
+      localStorage.removeItem('nanny_feedTimer'); return;
+    }
+    feedStartedAt = data;
+    if (feedTimerInterval) clearInterval(feedTimerInterval);
+    feedTimerInterval = setInterval(updateFeedTimerDisplay, 1000);
+    updateFeedTimerDisplay();
+  } catch(e) {}
+}
+
+function updateFeedTimerDisplay() {
+  if (!feedStartedAt) return;
+  const totalSec    = Math.floor((Date.now() - feedStartedAt.ms) / 1000);
+  const hrs  = Math.floor(totalSec / 3600);
+  const mins = Math.floor((totalSec % 3600) / 60);
+  const secs = totalSec % 60;
+  const elapsed = hrs > 0
+    ? `${hrs}:${String(mins).padStart(2,'0')}:${String(secs).padStart(2,'0')}`
+    : `${mins}:${String(secs).padStart(2,'0')}`;
+
+  // Calculate progress from planned volume + rate
+  const plannedML = feedStartedAt.plannedML || 0;
+  const rateMlHr  = feedStartedAt.rateMlHr  || 0;
+  let givenML = 0, remainML = 0, pct = 0, endStr = '', progressHTML = '';
+  if (plannedML && rateMlHr) {
+    const elapsedHrs = totalSec / 3600;
+    givenML  = Math.min(Math.round(elapsedHrs * rateMlHr), plannedML);
+    remainML = plannedML - givenML;
+    pct      = Math.min(Math.round((givenML / plannedML) * 100), 100);
+    const endMs   = feedStartedAt.ms + (plannedML / rateMlHr) * 3600000;
+    const endDate = new Date(endMs);
+    endStr = fmt12(`${String(endDate.getHours()).padStart(2,'0')}:${String(endDate.getMinutes()).padStart(2,'0')}`);
+    const barColor = pct >= 100 ? 'var(--mint)' : 'var(--blue)';
+    progressHTML = `
+      <div style="margin-top:6px;display:flex;align-items:center;gap:8px;font-size:0.82rem">
+        <span><strong>${givenML}</strong> / ${plannedML} mL</span>
+        <div style="flex:1;height:5px;background:rgba(255,255,255,0.1);border-radius:3px;overflow:hidden">
+          <div style="height:100%;width:${pct}%;background:${barColor};border-radius:3px;transition:width 1s linear"></div>
+        </div>
+        <span style="opacity:0.75">${remainML > 0 ? remainML + ' mL left · ends ' + endStr : '✅ done'}</span>
+      </div>`;
+  }
+
+  // Update inline button
+  const btn = document.getElementById('cfd-timer-btn');
+  if (btn) {
+    btn.textContent = plannedML ? `⏹ ${givenML}/${plannedML}mL · cancel` : `⏹ ${elapsed} · cancel`;
+    btn.style.borderColor = 'var(--coral)';
+    btn.style.color = 'var(--coral)';
+  }
+  // Update banner
+  const banner = document.getElementById('cl-next-feed-banner');
+  if (banner) {
+    banner.style.display = '';
+    banner.style.background = 'rgba(41,121,255,0.15)';
+    banner.style.color = 'var(--blue)';
+    banner.style.cursor = 'default';
+    banner.onclick = null;
+    banner.innerHTML = `🧪 Feed in progress · started <strong>${fmt12(feedStartedAt.time)}</strong> · <strong style="font-variant-numeric:tabular-nums">${elapsed}</strong>${progressHTML}`;
+  }
+}
+
+function cancelFeedTimer() {
+  feedStartedAt = null;
+  if (feedTimerInterval) { clearInterval(feedTimerInterval); feedTimerInterval = null; }
+  try { localStorage.removeItem('nanny_feedTimer'); } catch(e) {}
+  const startEl = document.getElementById('cfd-start');
+  if (startEl) startEl.value = '';
+  const btn = document.getElementById('cfd-timer-btn');
+  if (btn) { btn.textContent = '▶ Start feed timer'; btn.style.borderColor = 'var(--blue)'; btn.style.color = 'var(--blue)'; }
+  updateNextFeedBanner();
+}
+
+function updateNextFeedBanner() {
+  const banner = document.getElementById('cl-next-feed-banner');
+  if (!banner) return;
+  if (feedStartedAt) { updateFeedTimerDisplay(); return; } // timer running — don't override
+  if (!clFeedEntries.length) { banner.style.display = 'none'; return; }
+  const last = clFeedEntries[clFeedEntries.length - 1];
+  const refTime = last.startTime || last.endTime;
+  if (!refTime) { banner.style.display = 'none'; return; }
+  const [h, m] = refTime.split(':').map(Number);
+  const intervalMins = Math.round((careSettings.feedIntervalHrs || 4) * 60);
+  let nextTotalMins = h * 60 + m + intervalMins; // from start time, 4-hourly
+
+  // If a meal was logged after the last feed start, delay next feed by 2 hrs from meal
+  let mealDelayNote = '';
+  if (clFoodEntries.length) {
+    const lastFood = clFoodEntries[clFoodEntries.length - 1];
+    if (lastFood.time) {
+      const [fh, fm] = lastFood.time.split(':').map(Number);
+      const mealBlockMins = fh * 60 + fm + 120; // 2 hrs after last meal
+      if (mealBlockMins > nextTotalMins) {
+        nextTotalMins = mealBlockMins;
+        mealDelayNote = ` <span style="font-weight:400;font-size:0.78rem;opacity:0.75">· 2 hr after meal at ${fmt12(lastFood.time)}</span>`;
+      }
+    }
+  }
+
+  // Last feed of the day must start by 9:00 PM (21:00)
+  if (nextTotalMins > 21 * 60) {
+    banner.style.display = '';
+    banner.style.background = 'rgba(0,229,160,0.08)';
+    banner.style.color = 'var(--mint)';
+    banner.innerHTML = `✅ All feeds done for today — last feed starts by <strong>9:00 PM</strong>`;
+    return;
+  }
+  const nextH = Math.floor(nextTotalMins / 60) % 24;
+  const nextM = nextTotalMins % 60;
+  const nextStr = `${String(nextH).padStart(2,'0')}:${String(nextM).padStart(2,'0')}`;
+  const now = new Date();
+  const diff = (nextH * 60 + nextM) - (now.getHours() * 60 + now.getMinutes());
+  let bg, color, icon, note;
+  if (diff < 0) {
+    bg = 'rgba(255,82,82,0.18)'; color = 'var(--coral)'; icon = '🚨';
+    note = ` <span style="font-weight:400;font-size:0.8rem">(${Math.abs(diff)} min overdue)</span>`;
+  } else if (diff <= 30) {
+    bg = 'rgba(255,140,0,0.18)'; color = 'var(--orange)'; icon = '⚠️';
+    note = ` <span style="font-weight:400;font-size:0.8rem">(in ${diff} min)</span>`;
+  } else {
+    bg = 'rgba(0,229,160,0.1)'; color = 'var(--mint)'; icon = '⏰';
+    note = diff <= 120 ? ` <span style="font-weight:400;font-size:0.8rem">(in ${diff} min)</span>` : '';
+  }
+  banner.style.display = '';
+  banner.style.background = bg;
+  banner.style.color = color;
+  banner.style.cursor = 'pointer';
+  banner.onclick = startFeedTimer;
+  banner.innerHTML = `${icon} Next tube feed due: <strong>${fmt12(nextStr)}</strong>${note}${mealDelayNote} <span style="font-size:0.76rem;opacity:0.5;font-weight:400">· tap to start timer</span>`;
+}
+
+function renderCLFeeds() {
+  const list = document.getElementById('cl-feeds-list');
+  const badge = document.getElementById('cl-feeds-badge');
+  if (!list) return;
+  if (!clFeedEntries.length) { list.innerHTML = '<div style="color:var(--muted);font-size:0.84rem">No feeds logged yet.</div>'; badge.style.display='none'; updateNextFeedBanner(); return; }
+  badge.textContent = clFeedEntries.length;
+  badge.style.display = '';
+  list.innerHTML = clFeedEntries.map(e => `
+    <div class="cl-entry" style="${e.problems && e.problems!=='none'?'border-left:3px solid var(--coral)':''}">
+      <div class="cl-entry-main">
+        <strong>${e.formulaML_given} mL given</strong> (${e.formulaML_planned} mL planned) + ${e.flushML} mL flush${e.rateMlHr ? ` @ ${e.rateMlHr} mL/hr` : ''}
+        <br><span style="color:var(--muted);">${e.feedKcal.toFixed(0)} kcal · ${e.feedProtein.toFixed(1)}g protein · head raised: ${e.headRaised}</span>
+        ${e.problems && e.problems!=='none'?`<br><span style="color:var(--coral)">⚠️ ${e.problems}</span>`:''}
+      </div>
+      <span class="cl-entry-time">${fmt12(e.startTime)}–${fmt12(e.endTime)}</span>
+      <button class="cl-entry-del" onclick="deleteCLEntry('care_feeds','${e.id}','feeds')">✕</button>
+    </div>`).join('');
+  updateNextFeedBanner();
+}
+
+// ── Glucose ──
+
+async function addCLGlucose() {
+  const value   = parseFloat(document.getElementById('cg-value').value);
+  const time    = document.getElementById('cg-time').value || new Date().toTimeString().slice(0,5);
+  const context = document.getElementById('cg-context').value;
+  const source  = document.getElementById('cg-source').value;
+  if (!value) { alert('Please enter a glucose value.'); return; }
+
+  const entry = {
+    facility: FACILITY, date: careDate,
+    value, time, context, source,
+    loggedBy: currentData?.name || 'admin',
+    timestamp: firebase.firestore.FieldValue.serverTimestamp()
+  };
+  try {
+    const ref = await db.collection('care_glucose').add(entry);
+    clGlucoseEntries.push({ id: ref.id, ...entry });
+    clGlucoseEntries.sort((a,b) => (a.time||'').localeCompare(b.time||''));
+    document.getElementById('cg-value').value = '';
+    if (value < 70) showCLWarning(`🚨 LOW GLUCOSE: ${value} mg/dL — give fast sugar per the plan, recheck in 15 minutes.`);
+    renderCLGlucose();
+    renderCLSummary();
+  } catch(e) { alert('Could not save glucose reading: ' + e.message); console.error(e); }
+}
+
+function renderCLGlucose() {
+  const list = document.getElementById('cl-glucose-list');
+  const badge = document.getElementById('cl-glucose-badge');
+  if (!list) return;
+  if (!clGlucoseEntries.length) { list.innerHTML = '<div style="color:var(--muted);font-size:0.84rem">No readings logged yet.</div>'; badge.style.display='none'; return; }
+  badge.textContent = clGlucoseEntries.length;
+  badge.style.display = '';
+  list.innerHTML = clGlucoseEntries.map(e => {
+    const color = e.value < 70 ? 'var(--coral)' : e.value > 180 ? 'var(--yellow)' : 'var(--mint)';
+    return `<div class="cl-entry">
+      <div class="cl-entry-main">
+        <strong style="color:${color};font-size:1.05rem">${e.value} mg/dL</strong>
+        <span style="color:var(--muted);margin-left:8px">${e.context.replace(/-/g,' ')} · ${e.source}</span>
+        ${e.value < 70 ? '<br><span style="color:var(--coral);font-weight:600">⚠️ LOW — act per plan</span>' : ''}
+      </div>
+      <span class="cl-entry-time">${fmt12(e.time)}</span>
+      <button class="cl-entry-del" onclick="deleteCLEntry('care_glucose','${e.id}','glucose')">✕</button>
+    </div>`;
+  }).join('');
+}
+
+// ── Vitals ──
+
+async function addCLVitals() {
+  const temp  = document.getElementById('cv2-temp').value  ? parseFloat(document.getElementById('cv2-temp').value)  : null;
+  const spo2  = document.getElementById('cv2-spo2').value  ? parseFloat(document.getElementById('cv2-spo2').value)  : null;
+  const hr    = document.getElementById('cv2-hr').value    ? parseFloat(document.getElementById('cv2-hr').value)    : null;
+  const bpsys = document.getElementById('cv2-bpsys').value ? parseFloat(document.getElementById('cv2-bpsys').value) : null;
+  const bpdia = document.getElementById('cv2-bpdia').value ? parseFloat(document.getElementById('cv2-bpdia').value) : null;
+  const time  = document.getElementById('cv2-time').value  || new Date().toTimeString().slice(0,5);
+  if (temp===null && spo2===null && hr===null && bpsys===null) { alert('Please enter at least one vital sign.'); return; }
+  const entry = {
+    facility: FACILITY, date: careDate,
+    temp, spo2, hr, bpsys, bpdia, time,
+    loggedBy: currentData?.name || 'admin',
+    timestamp: firebase.firestore.FieldValue.serverTimestamp()
+  };
+  try {
+    const ref = await db.collection('care_vitals').add(entry);
+    clVitalsEntries.push({ id: ref.id, ...entry });
+    clVitalsEntries.sort((a,b) => (a.time||'').localeCompare(b.time||''));
+    ['cv2-temp','cv2-spo2','cv2-hr','cv2-bpsys','cv2-bpdia'].forEach(id => { const el=document.getElementById(id); if(el) el.value=''; });
+    if (temp !== null && temp >= 100.4) showCLWarning(`🌡️ FEVER: ${temp}°F — temperature at or above 100.4°F. Notify care team.`);
+    if (spo2 !== null && spo2 < 93)    showCLWarning(`🫁 LOW SpO2: ${spo2}% — below 93%. Check positioning, supplemental O2 per plan.`);
+    else if (spo2 !== null && spo2 < 95) showCLWarning(`⚠️ SpO2 ${spo2}% — below 95%, monitoring closely.`);
+    renderCLVitals();
+  } catch(e) { alert('Could not save vitals: ' + e.message); console.error(e); }
+}
+
+function renderCLVitals() {
+  const list  = document.getElementById('cl-vitals-list');
+  const badge = document.getElementById('cl-vitals-badge');
+  if (!list) return;
+  if (!clVitalsEntries.length) {
+    list.innerHTML = '<div style="color:var(--muted);font-size:0.84rem">No vitals logged yet.</div>';
+    if (badge) badge.style.display = 'none';
+    return;
+  }
+  if (badge) { badge.textContent = clVitalsEntries.length; badge.style.display = ''; }
+  list.innerHTML = clVitalsEntries.map(e => {
+    const tempColor = e.temp !== null && e.temp >= 100.4 ? 'var(--coral)' : 'inherit';
+    const spo2Color = e.spo2 !== null ? (e.spo2 < 93 ? 'var(--coral)' : e.spo2 < 95 ? 'var(--yellow)' : 'var(--mint)') : 'inherit';
+    const parts = [];
+    if (e.temp  !== null) parts.push(`<span style="color:${tempColor}">🌡️ ${e.temp}°F${e.temp>=100.4?' 🚨':''}</span>`);
+    if (e.spo2  !== null) parts.push(`<span style="color:${spo2Color}">O2 ${e.spo2}%${e.spo2<93?' 🚨':''}</span>`);
+    if (e.hr    !== null) parts.push(`❤️ ${e.hr} bpm`);
+    if (e.bpsys !== null) parts.push(`BP ${e.bpsys}${e.bpdia!=null?'/'+e.bpdia:''} mmHg`);
+    return `<div class="cl-entry">
+      <div class="cl-entry-main">${parts.join(' · ')}</div>
+      <span class="cl-entry-time">${fmt12(e.time)}</span>
+      <button class="cl-entry-del" onclick="deleteCLEntry('care_vitals','${e.id}','vitals')">✕</button>
+    </div>`;
+  }).join('');
+}
+
+// ── Fluids & Output ──
+
+async function addCLFluid() {
+  const vol  = parseFloat(document.getElementById('cfl-vol').value) || 0;
+  const item = document.getElementById('cfl-item').value.trim() || 'water';
+  const time = document.getElementById('cfl-time').value || new Date().toTimeString().slice(0,5);
+  if (!vol) { alert('Please enter a volume.'); return; }
+  const entry = { facility: FACILITY, date: careDate, type: 'fluid', volumeML: vol, item, time, loggedBy: currentData?.name||'admin', timestamp: firebase.firestore.FieldValue.serverTimestamp() };
+  try {
+    const ref = await db.collection('care_fluids').add(entry);
+    clFluidEntries.push({ id: ref.id, ...entry });
+    document.getElementById('cfl-vol').value = '';
+    document.getElementById('cfl-item').value = '';
+    renderCLOutput();
+    renderCLSummary();
+  } catch(e) { alert('Could not save fluid entry: ' + e.message); console.error(e); }
+}
+
+async function addCLUrine() {
+  const vol   = parseFloat(document.getElementById('cup-vol').value) || 0;
+  const color = document.getElementById('cup-color').value;
+  const time  = document.getElementById('cup-time').value || new Date().toTimeString().slice(0,5);
+  if (!vol) { alert('Please enter a volume.'); return; }
+  if (color === 'tea') showCLWarning('🚨 Tea-colored urine — this can mean bile duct involvement. Call the doctor.');
+  const entry = { facility: FACILITY, date: careDate, type: 'urine', volumeML: vol, color, time, loggedBy: currentData?.name||'admin', timestamp: firebase.firestore.FieldValue.serverTimestamp() };
+  try {
+    const ref = await db.collection('care_fluids').add(entry);
+    clUrineEntries.push({ id: ref.id, ...entry });
+    document.getElementById('cup-vol').value = '';
+    renderCLOutput();
+    renderCLSummary();
+  } catch(e) { alert('Could not save urine entry: ' + e.message); console.error(e); }
+}
+
+function renderCLOutput() {
+  const list = document.getElementById('cl-output-list');
+  if (!list) return;
+  const all = [
+    ...clFluidEntries.map(e => ({...e, label:`💧 ${e.volumeML} mL ${e.item}`, color:'var(--teal)'})),
+    ...clUrineEntries.map(e => ({...e, label:`🚽 ${e.volumeML} mL urine (${e.color})`, color: e.color==='tea'?'var(--coral)':'var(--muted)'}))
+  ].sort((a,b) => a.time.localeCompare(b.time));
+  if (!all.length) { list.innerHTML = '<div style="color:var(--muted);font-size:0.84rem">No fluid entries yet.</div>'; return; }
+  list.innerHTML = all.map(e => `
+    <div class="cl-entry">
+      <div class="cl-entry-main" style="color:${e.color}"><strong>${e.label}</strong></div>
+      <span class="cl-entry-time">${fmt12(e.time)}</span>
+      <button class="cl-entry-del" onclick="deleteCLEntry('care_fluids','${e.id}','output')">✕</button>
+    </div>`).join('');
+}
+
+// ── Vomit / Emesis ──
+
+function toggleVomitFeedRow() {
+  const content = document.getElementById('cv-content')?.value;
+  const row = document.getElementById('cv-feed-ml-row');
+  if (row) row.style.display = content === 'mixed' ? '' : 'none';
+}
+
+async function addCLVomit() {
+  const vol     = parseFloat(document.getElementById('cv-vol').value) || 0;
+  const content = document.getElementById('cv-content').value;
+  const time    = document.getElementById('cv-time').value || new Date().toTimeString().slice(0,5);
+  const notes   = document.getElementById('cv-notes').value.trim();
+  if (!vol) { alert('Please enter the vomit volume.'); return; }
+
+  // Calculate how much of the vomit was feed/formula
+  let feedML = 0;
+  if (content === 'feed')   feedML = vol;
+  else if (content === 'mixed') feedML = parseFloat(document.getElementById('cv-feed-ml').value) || 0;
+
+  const entry = {
+    facility: FACILITY, date: careDate, type: 'vomit',
+    volumeML: vol, content, feedML, notes, time,
+    loggedBy: currentData?.name || 'admin',
+    timestamp: firebase.firestore.FieldValue.serverTimestamp()
+  };
+  try {
+    const ref = await db.collection('care_fluids').add(entry);
+    clVomitEntries.push({ id: ref.id, ...entry });
+    clVomitEntries.sort((a,b) => (a.time||'').localeCompare(b.time||''));
+    document.getElementById('cv-vol').value   = '';
+    document.getElementById('cv-notes').value = '';
+    if (document.getElementById('cv-feed-ml')) document.getElementById('cv-feed-ml').value = '';
+    if (vol > 150) showCLWarning(`🤢 Large vomit episode: ${vol} mL at ${time}. Monitor for dehydration and notify nurse if continues.`);
+    renderCLVomit();
+    renderCLSummary();
+  } catch(e) { alert('Could not save vomit entry: ' + e.message); console.error(e); }
+}
+
+function renderCLVomit() {
+  const list  = document.getElementById('cl-vomit-list');
+  const badge = document.getElementById('cl-vomit-badge');
+  if (!list) return;
+  if (!clVomitEntries.length) {
+    list.innerHTML = '<div style="color:var(--muted);font-size:0.84rem">No vomit episodes logged today.</div>';
+    if (badge) badge.style.display = 'none';
+    return;
+  }
+  if (badge) { badge.textContent = clVomitEntries.length; badge.style.display = ''; }
+  const contentLabel = { feed:'Feed/formula', mixed:'Mixed', food:'Food only', bile:'Bile/gastric', unclear:'Unclear' };
+  list.innerHTML = clVomitEntries.map(e => `
+    <div class="cl-entry" style="border-left:3px solid var(--coral)">
+      <div class="cl-entry-main">
+        <strong style="color:var(--coral)">🤢 ${e.volumeML} mL</strong>
+        <span style="color:var(--muted);margin-left:6px">${contentLabel[e.content]||e.content}${e.feedML>0?' · <span style="color:var(--orange)">'+e.feedML+' mL formula subtracted</span>':''}</span>
+        ${e.notes ? `<br><span style="color:var(--muted);font-size:0.8rem">${e.notes}</span>` : ''}
+      </div>
+      <span class="cl-entry-time">${fmt12(e.time)}</span>
+      <button class="cl-entry-del" onclick="deleteCLEntry('care_fluids','${e.id}','vomit')">✕</button>
+    </div>`).join('');
+}
+
+// ── Summary + Calculator ──
+
+function renderCLSummary() {
+  // Food totals
+  const foodKcal    = clFoodEntries.reduce((s,e)  => s + (e.kcal||0), 0);
+  const foodProtein = clFoodEntries.reduce((s,e)  => s + (e.protein||0), 0);
+  const foodSodium  = clFoodEntries.reduce((s,e)  => s + (e.sodium||0), 0);
+  // Feed totals
+  const feedKcal    = clFeedEntries.reduce((s,e)  => s + (e.feedKcal||0), 0);
+  const feedProtein = clFeedEntries.reduce((s,e)  => s + (e.feedProtein||0), 0);
+  const feedFluid   = clFeedEntries.reduce((s,e)  => s + ((e.formulaML_given||0) + (e.flushML||0)), 0);
+  // Fluid totals
+  const oralFluid   = clFluidEntries.reduce((s,e) => s + (e.volumeML||0), 0);
+  const urineOut    = clUrineEntries.reduce((s,e) => s + (e.volumeML||0), 0);
+  // Vomit — subtract feed lost back to stomach
+  const vomitFeedML   = clVomitEntries.reduce((s,e) => s + (e.feedML||0), 0);
+  const vomitFeedKcal = vomitFeedML * 1.5;
+  const vomitFeedProt = vomitFeedML * 0.045;
+  const totalKcal   = foodKcal + feedKcal - vomitFeedKcal;
+  const totalProtein= foodProtein + feedProtein - vomitFeedProt;
+  const totalFluidIn= feedFluid + oralFluid;
+  const lastGlucose = clGlucoseEntries.length ? clGlucoseEntries[clGlucoseEntries.length-1] : null;
+
+  // Update summary strip
+  const sv = id => document.querySelector(`#${id} .cl-stat-val`);
+  if (sv('cls-kcal'))    sv('cls-kcal').textContent    = totalKcal.toFixed(0);
+  if (sv('cls-protein')) sv('cls-protein').textContent = totalProtein.toFixed(1);
+  if (sv('cls-fluid'))   sv('cls-fluid').textContent   = totalFluidIn.toFixed(0);
+  if (sv('cls-glucose')) {
+    if (lastGlucose) {
+      sv('cls-glucose').textContent = lastGlucose.value + ' mg/dL';
+      sv('cls-glucose').style.color = lastGlucose.value < 70 ? 'var(--coral)' : 'var(--mint)';
+    } else {
+      sv('cls-glucose').textContent = '—';
+    }
+  }
+
+  // Gap calculator
+  const goal = careSettings;
+  const kcalGap    = (goal.calorieGoal  || 1800) - totalKcal;
+  const proteinGap = (goal.proteinGoalG || 54)   - totalProtein;
+  const pep_kcal   = kcalGap    / 1.5;
+  const pep_prot   = proteinGap / 0.045;
+  const suggestedML= Math.max(pep_kcal, pep_prot, 0);
+  const roundedML  = Math.round(suggestedML / 10) * 10;
+  const maxBolus   = goal.maxBolusMl || 200;
+  const feeds_needed = roundedML > 0 ? Math.ceil(roundedML / maxBolus) : 0;
+
+  const calcEl = document.getElementById('cl-calc-text');
+  if (calcEl) {
+    if (totalKcal === 0 && feedKcal === 0) {
+      calcEl.textContent = 'Log food and feeds to see the calculation.';
+    } else {
+      let txt = `Eaten: <strong>${totalKcal.toFixed(0)} kcal</strong>, <strong>${totalProtein.toFixed(1)}g protein</strong>`;
+      if (vomitFeedML > 0) txt += ` <span style="color:var(--coral);font-size:0.8rem">(−${vomitFeedML} mL vomited feed subtracted)</span>`;
+      txt += `<br>Goal: ${goal.calorieGoal||1800} kcal, ${goal.proteinGoalG||54}g protein<br>`;
+      if (kcalGap > 0 || proteinGap > 0) {
+        txt += `<strong style="color:var(--blue)">Still needed: ~${roundedML} mL PediaSure Peptide`;
+        if (feeds_needed > 1) txt += ` ≈ ${feeds_needed} feeds of ${maxBolus} mL`;
+        txt += `</strong>`;
+      } else {
+        txt += `<span style="color:var(--mint)">✅ Calorie and protein goals met for today.</span>`;
+      }
+      if (goal.sodiumLimitMg && foodSodium > goal.sodiumLimitMg) {
+        txt += `<br><span style="color:var(--yellow)">⚠️ High salt today: ${foodSodium.toFixed(0)} mg sodium (limit ${goal.sodiumLimitMg} mg)</span>`;
+      }
+      calcEl.innerHTML = txt;
+    }
+  }
+
+  // Sticky gap bar
+  updateGapBar({ totalKcal, totalProtein, kcalGap, proteinGap, roundedML, feeds_needed, maxBolus, goal, foodSodium });
+
+  // Warnings
+  const warnings = [];
+  if (lastGlucose && lastGlucose.value < 70) warnings.push(`🚨 LOW GLUCOSE: ${lastGlucose.value} mg/dL — give fast sugar per plan, recheck in 15 min.`);
+  if (urineOut > 0 && urineOut < 300) warnings.push(`💧 Low urine today: ${urineOut} mL — monitor closely.`);
+  if (warnings.length) showCLWarning(warnings.join('\n'));
+  else hideCLWarning();
+}
+
+function updateGapBar({ totalKcal, totalProtein, kcalGap, proteinGap, roundedML, feeds_needed, maxBolus, goal, foodSodium }) {
+  const bar  = document.getElementById('cl-gap-bar');
+  const text = document.getElementById('cl-gap-bar-text');
+  if (!bar || !text) return;
+
+  // Nothing logged yet
+  if (totalKcal === 0 && totalProtein === 0) {
+    bar.className = 'cl-gap-bar cl-gap-bar--idle';
+    text.textContent = 'Log food or feeds to see remaining formula needed';
+    return;
+  }
+
+  // Flash on update
+  bar.classList.remove('cl-gap-bar--flash');
+  void bar.offsetWidth; // reflow to restart animation
+  bar.classList.add('cl-gap-bar--flash');
+
+  const goalsMetKcal = kcalGap <= 0;
+  const goalsMetProt = proteinGap <= 0;
+
+  if (goalsMetKcal && goalsMetProt) {
+    bar.className = 'cl-gap-bar cl-gap-bar--done cl-gap-bar--flash';
+    text.innerHTML = `✅ Goals met today &nbsp;·&nbsp; ${totalKcal.toFixed(0)} kcal &nbsp;·&nbsp; ${totalProtein.toFixed(1)} g protein`;
+    return;
+  }
+
+  // Build remaining detail
+  const kcalRem  = kcalGap  > 0 ? `${kcalGap.toFixed(0)} kcal` : null;
+  const protRem  = proteinGap > 0 ? `${proteinGap.toFixed(1)} g protein` : null;
+  const remParts = [kcalRem, protRem].filter(Boolean).join(' · ');
+  const feedsStr = feeds_needed > 1 ? ` · ${feeds_needed} feeds of ${maxBolus} mL` : '';
+
+  bar.className = 'cl-gap-bar cl-gap-bar--needed cl-gap-bar--flash';
+  text.innerHTML = `🧪 Still needed: <span class="gap-ml">~${roundedML} mL</span> PediaSure Peptide${feedsStr} <span class="gap-sep">|</span> <span style="font-weight:400;font-size:0.8rem">${remParts} remaining</span>`;
+}
+
+function showCLWarning(msg) {
+  const el = document.getElementById('cl-warning-banner');
+  if (!el) return;
+  el.innerHTML = msg.replace(/\n/g,'<br>');
+  el.style.display = '';
+}
+function hideCLWarning() {
+  const el = document.getElementById('cl-warning-banner');
+  if (el) el.style.display = 'none';
+}
+
+// ── Delete ──
+
+async function deleteCLEntry(collection, id, type) {
+  await db.collection(collection).doc(id).delete();
+  if (type === 'food')    clFoodEntries    = clFoodEntries.filter(e    => e.id !== id);
+  if (type === 'feeds')   clFeedEntries    = clFeedEntries.filter(e    => e.id !== id);
+  if (type === 'glucose') clGlucoseEntries = clGlucoseEntries.filter(e => e.id !== id);
+  if (type === 'output') {
+    clFluidEntries = clFluidEntries.filter(e => e.id !== id);
+    clUrineEntries = clUrineEntries.filter(e => e.id !== id);
+  }
+  if (type === 'vomit')  clVomitEntries  = clVomitEntries.filter(e  => e.id !== id);
+  if (type === 'vitals') clVitalsEntries = clVitalsEntries.filter(e => e.id !== id);
+  renderAllCL();
+}
+
+// ── Settings ──
+
+async function loadCareSettings() {
+  try {
+    const snap = await db.collection('facilities').doc(FACILITY).get();
+    const saved = snap.data()?.careSettings;
+    if (saved) Object.assign(careSettings, saved);
+    // Populate fields
+    ['weightKg','heightCm','calorieGoal','proteinGoalG','fluidGoalML','maxBolusMl','minFormulaML','sodiumLimitMg','feedRateMlHr','feedIntervalHrs'].forEach(k => {
+      const map = { weightKg:'cs-weight', heightCm:'cs-height', calorieGoal:'cs-kcal', proteinGoalG:'cs-protein', fluidGoalML:'cs-fluid', maxBolusMl:'cs-bolus', minFormulaML:'cs-min-formula', sodiumLimitMg:'cs-sodium', feedRateMlHr:'cs-feed-rate', feedIntervalHrs:'cs-feed-interval' };
+      const el = document.getElementById(map[k]);
+      if (el && careSettings[k] != null) el.value = careSettings[k];
+    });
+    const acc = document.getElementById('cs-access');
+    if (acc) acc.value = careSettings.feedingAccess || 'NG';
+    renderNutritionRef();
+  } catch(e) { console.warn('careSettings load failed', e); }
+}
+
+async function saveCareSettings() {
+  careSettings.weightKg      = parseFloat(document.getElementById('cs-weight').value) || careSettings.weightKg;
+  careSettings.heightCm      = parseFloat(document.getElementById('cs-height').value) || careSettings.heightCm;
+  careSettings.calorieGoal   = parseFloat(document.getElementById('cs-kcal').value)   || careSettings.calorieGoal;
+  careSettings.proteinGoalG  = parseFloat(document.getElementById('cs-protein').value)|| careSettings.proteinGoalG;
+  careSettings.fluidGoalML   = parseFloat(document.getElementById('cs-fluid').value)  || null;
+  careSettings.maxBolusMl    = parseFloat(document.getElementById('cs-bolus').value)  || careSettings.maxBolusMl;
+  careSettings.minFormulaML  = parseFloat(document.getElementById('cs-min-formula').value) || null;
+  careSettings.feedingAccess = document.getElementById('cs-access').value;
+  careSettings.sodiumLimitMg  = parseFloat(document.getElementById('cs-sodium').value)        || careSettings.sodiumLimitMg;
+  careSettings.feedRateMlHr   = parseFloat(document.getElementById('cs-feed-rate').value)     || careSettings.feedRateMlHr;
+  careSettings.feedIntervalHrs= parseFloat(document.getElementById('cs-feed-interval').value) || careSettings.feedIntervalHrs;
+  try {
+    await db.collection('facilities').doc(FACILITY).set({ careSettings }, { merge: true });
+    const msg = document.getElementById('cs-msg');
+    if (msg) { msg.textContent = '✓ Saved'; setTimeout(() => msg.textContent='', 3000); }
+    renderCLSummary();
+    renderNutritionRef();
+  } catch(e) { alert('Save failed: ' + e.message); }
+}
+
+// ── Care Log Medication Log ──
+
+function setCLMedType(name, btn) {
+  selectedCLMedName = name;
+  document.querySelectorAll('.cl-med-type-row .med-type-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const otherInput = document.getElementById('clmed-name-other');
+  if (otherInput) otherInput.style.display = (name === 'other') ? 'block' : 'none';
+}
+
+async function logCLMedication() {
+  const name = selectedCLMedName === 'other'
+    ? (document.getElementById('clmed-name-other').value.trim() || '')
+    : selectedCLMedName;
+  if (!name) { alert('Please enter a medication name.'); return; }
+  const dose  = parseFloat(document.getElementById('clmed-dose').value) || 1;
+  const notes = document.getElementById('clmed-notes').value.trim();
+  const timeEl = document.getElementById('clmed-time');
+  const time  = timeEl.value || localTimeStr();
+  const entry = { facility: FACILITY, date: careDate, name, dose, notes, time, loggedBy: currentUser?.email || '' };
+  try {
+    const ref = await db.collection('medications').add(entry);
+    clMedEntries.push({ id: ref.id, ...entry });
+    clMedEntries.sort((a,b) => (a.time||'').localeCompare(b.time||''));
+    document.getElementById('clmed-dose').value = '1';
+    document.getElementById('clmed-notes').value = '';
+    document.getElementById('clmed-time').value = '';
+    if (selectedCLMedName === 'other') {
+      document.getElementById('clmed-name-other').value = '';
+      document.getElementById('clmed-name-other').style.display = 'none';
+    }
+    renderCLMeds();
+  } catch(e) { alert('Could not save medication: ' + e.message); console.error(e); }
+}
+
+function renderCLMeds() {
+  const listEl  = document.getElementById('cl-meds-list');
+  const badgeEl = document.getElementById('cl-meds-badge');
+  if (!listEl) return;
+  if (badgeEl) badgeEl.textContent = clMedEntries.length ? clMedEntries.length : '';
+  if (!clMedEntries.length) { listEl.innerHTML = '<div class="cl-empty">No medications logged yet</div>'; return; }
+  listEl.innerHTML = clMedEntries.map(e => `
+    <div class="cl-entry-row">
+      <span class="cl-entry-time">${fmt12(e.time)}</span>
+      <span class="cl-entry-main">💊 <strong>${e.name}</strong> — ${e.dose} dose${e.dose!==1?'s':''}${e.notes?' · '+e.notes:''}</span>
+      <button class="cl-del-btn" onclick="deleteCLMedEntry('${e.id}')">🗑</button>
+    </div>`).join('');
+}
+
+async function deleteCLMedEntry(id) {
+  try {
+    await db.collection('medications').doc(id).delete();
+    clMedEntries = clMedEntries.filter(e => e.id !== id);
+    renderCLMeds();
+  } catch(e) { alert('Delete failed: ' + e.message); }
+}
+
+// ── Nutrition reference panel ──
+
+function cmToFtIn(cm) {
+  const totalIn = cm / 2.54;
+  const ft = Math.floor(totalIn / 12);
+  const inch = Math.round(totalIn % 12);
+  return `${ft}′${inch}″`;
+}
+
+function renderNutritionRef() {
+  const el = document.getElementById('cl-ref-panel');
+  if (!el) return;
+  const w = careSettings.weightKg || 40;
+  const hCm = careSettings.heightCm || 140;
+  const hM = hCm / 100;
+  const bmi = (w / (hM * hM)).toFixed(1);
+  // WHO REE male 10–18: 17.5W + 651
+  const reeWho = Math.round(17.5 * w + 651);
+  // Schofield REE male 10–18: 16.6W + 77H(m) + 572
+  const reeSch = Math.round(16.6 * w + 77 * hM + 572);
+  const tdeeLow  = Math.round(reeWho * 1.2);
+  const tdeeHigh = Math.round(reeWho * 1.4);
+  const protLow  = (0.85 * w).toFixed(0);
+  const protHigh = (1.5  * w).toFixed(0);
+  // Holliday-Segar fluid: 1500 + 20 mL/kg over 20 kg
+  const fluidRef = Math.round(1500 + 20 * Math.max(0, w - 20));
+  const dKcal   = careSettings.calorieGoal  || 1800;
+  const dProt   = careSettings.proteinGoalG || 54;
+  const dFluid  = careSettings.fluidGoalML;
+
+  el.innerHTML = `
+    <div class="cl-ref-header" onclick="toggleCLSection('ref')">
+      📐 Nutrition Reference <span class="cl-ref-note">Medical estimates vs dietitian plan</span>
+      <span class="cl-sec-arrow" id="cl-arr-ref" style="margin-left:auto">▼</span>
+    </div>
+    <div id="cl-sec-ref">
+      <div class="cl-ref-grid">
+        <div class="cl-ref-col cl-ref-medical">
+          <div class="cl-ref-col-hdr">Medical Reference</div>
+          <div class="cl-ref-row"><span>BMI</span><span>${bmi}</span></div>
+          <div class="cl-ref-row"><span>REE — WHO</span><span>${reeWho} kcal</span></div>
+          <div class="cl-ref-row"><span>REE — Schofield</span><span>${reeSch} kcal</span></div>
+          <div class="cl-ref-row"><span>TDEE (1.2–1.4×)</span><span>${tdeeLow}–${tdeeHigh} kcal</span></div>
+          <div class="cl-ref-row"><span>TCH table 9–13 yrs</span><span>1,400–2,600 kcal</span></div>
+          <div class="cl-ref-row"><span>Protein (0.85–1.5 g/kg)</span><span>${protLow}–${protHigh} g</span></div>
+          <div class="cl-ref-row"><span>Fluid (Holliday-Segar)</span><span>~${fluidRef} mL</span></div>
+        </div>
+        <div class="cl-ref-col cl-ref-dietitian">
+          <div class="cl-ref-col-hdr">Dietitian Prescription ✓</div>
+          <div class="cl-ref-row cl-ref-active"><span>Calories</span><span>${dKcal} kcal/day</span></div>
+          <div class="cl-ref-row cl-ref-active"><span>Protein</span><span>${dProt} g/day</span></div>
+          ${dFluid
+            ? `<div class="cl-ref-row cl-ref-active"><span>Fluid</span><span>${dFluid} mL/day</span></div>`
+            : `<div class="cl-ref-row cl-ref-na"><span>Fluid</span><span>Not set</span></div>`}
+        </div>
+      </div>
+      <div class="cl-ref-note2">Weight: ${w} kg · Height: ${hCm} cm (${cmToFtIn(hCm)}) · Last updated ${careDate}</div>
+    </div>
+  `;
+}
+
+// ── Collapsible sections ──
+
+function toggleCLSection(key) {
+  const body  = document.getElementById('cl-sec-' + key);
+  const arrow = document.getElementById('cl-arr-' + key);
+  if (!body) return;
+  const open = body.style.display !== 'none';
+  body.style.display = open ? 'none' : '';
+  if (arrow) arrow.textContent = open ? '▶' : '▼';
+}
 </script>
 <!-- Voice Entry FAB -->
 <button id="voice-fab" onclick="startVoice()" title="Voice Entry">🎙️</button>

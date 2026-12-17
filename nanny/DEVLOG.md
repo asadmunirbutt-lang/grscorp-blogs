@@ -40,7 +40,7 @@ Removed the following tasks from `DEFAULT_ROOMS` and bumped `ROOMS_VERSION` to `
 
 | Room | Task Removed |
 |---|---|
-| Azlan's Room | Steam mop floor |
+| Child's Room | Steam mop floor |
 | Stairs | Steam mop |
 | Stairs | Spot wall cleaning |
 | Hallways Upstairs | Clean windows |
@@ -95,7 +95,7 @@ Reuses existing `.laundry-date-group` CSS and `toggleLaundryGroup()` function.
 **What changed:** A floating 💬 button at the bottom-right of the screen (visible after login) opens a chat panel. Powered by a keyword-matching knowledge base covering:
 
 - App usage (shifts, checklist, tasks, notes, supplies, laundry, logs)
-- Azlan's care (routine, diet, communication — with graceful "ask admin" fallbacks for private details)
+- the child's care (routine, diet, communication — with graceful "ask admin" fallbacks for private details)
 - House rules and expectations
 - Emergency steps
 
@@ -164,9 +164,9 @@ const client = new OpenAIClient(
 );
 
 const SYSTEM_PROMPT = `You are a helpful assistant for the Happy Nannying app used by 
-nannies at the GRSCorp household. Help new staff understand their duties and Azlan's care.
+nannies at the GRSCorp household. Help new staff understand their duties and the child's care.
 
-== ABOUT AZLAN ==
+== ABOUT THE CHILD ==
 [Admin: fill in — age, personality, communication style, diagnosis if relevant]
 
 == DAILY ROUTINE ==
@@ -261,9 +261,9 @@ const reply = await getBotReply(text);  // add await
 
 ---
 
-### Step 5 — Fill in Azlan's Details
+### Step 5 — Fill in the child's details
 
-Edit the `SYSTEM_PROMPT` in the Azure Function (Step 3) to fill in all the `[Admin: fill in]` sections with Azlan's real information. This is the only place you need to add personal details — it stays server-side and is never exposed to the front end.
+Do not put personal details in the Azure Function: this repo is public. Personal details live in Firestore (`facilities/grscorp.careProfile.aiNotes`) and the signed-in app sends them to the function as `careContext`.
 
 ---
 
@@ -289,7 +289,7 @@ Well within the $2,000/year grant budget.
 | `facilities/grscorp` | Rooms config + carry-overs map (`roomsVersion: 4`) |
 | `staff` | Staff email list |
 | `users` | User profiles + roles + `photoURL` |
-| `foodlog` | Azlan's food/meal entries |
+| `foodlog` | the child's food/meal entries |
 | `medications` | Medication log entries |
 | `incidents` | Incident log entries (poop/accident/other) |
 
