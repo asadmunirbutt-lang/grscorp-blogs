@@ -2436,6 +2436,7 @@
             <div class="cl-fg"><label>Feed interval (hrs)</label><input type="number" id="cs-feed-interval" step="0.5" placeholder="4"></div>
           </div>
           <button class="cl-btn-primary" onclick="saveCareSettings()">Save settings</button>
+          <button class="cl-btn-secondary" style="margin-left:8px" onclick="seedMedications()">💊 Initialize Medication List</button>
           <div class="cl-msg" id="cs-msg"></div>
         </div>
       </div>
@@ -6685,6 +6686,58 @@ async function saveCareSettings() {
     renderCLSummary();
     renderNutritionRef();
   } catch(e) { alert('Save failed: ' + e.message); }
+}
+
+async function seedMedications() {
+  if (!confirm('Initialize the medication list from medical records? This will overwrite any existing list.')) return;
+  const clMeds = [
+    { label:'ProtoNix 40mg',       name:'pantoprazole (ProtoNix) 40mg',         sig:'1 tab by mouth every morning — do not crush/chew/split' },
+    { label:'Kapvay 0.1mg',        name:'clonidine ER (Kapvay) 0.1mg',          sig:'1 tab by mouth twice daily (sustained-release)' },
+    { label:'Clonidine 0.1mg',     name:'clonidine HCl (Catapres) 0.1mg',       sig:'1 tab by mouth at bedtime' },
+    { label:'Clonidine 0.05 PRN',  name:'clonidine HCl 0.05mg PRN',             sig:'1 tab by mouth twice daily as needed for agitation' },
+    { label:'Vraylar 1.5mg',       name:'cariprazine (Vraylar) 1.5mg',          sig:'1 capsule by mouth once daily' },
+    { label:'Vit D 2000IU',        name:'cholecalciferol (Vit D-3) 2000IU',     sig:'1 tab by mouth once daily' },
+    { label:'Colace 100mg',        name:'docusate sodium (Colace) 100mg',       sig:'1 capsule by mouth once daily' },
+    { label:'Dulcolax 5mg',        name:'bisacodyl (Dulcolax) 5mg',             sig:'1 tab by mouth daily — do not crush/chew/split' },
+    { label:'MoM 15mL',           name:'magnesium hydroxide (Milk of Magnesia) 15mL', sig:'15 mL by mouth at bedtime' },
+    { label:'Pepcid 20mg',         name:'famotidine (Pepcid) 20mg',             sig:'1 tab by mouth twice daily' },
+    { label:'Miralax 17g G-tube',  name:'polyethylene glycol (Miralax) 17g',    sig:'17g in 8oz fluid once daily via G tube' },
+    { label:'Creon (w/ snacks)',   name:'pancrelipase (Creon) 24000u',          sig:'1 capsule with snacks/meals (up to 4× daily)' },
+    { label:'Zofran 4mg PRN',      name:'ondansetron (Zofran) 4mg PRN',         sig:'5 mL (4mg) by mouth up to 3× daily as needed for nausea/vomiting' },
+    { label:'⚠️ Diastat 12.5mg',   name:'diazepam (Diastat Acudial) 12.5mg',   sig:'Give 12.5 mg rectally for seizure lasting >5 min — CALL 911 immediately after', danger: true }
+  ];
+  const medRefHtml = `<div style="font-size:0.82rem">
+<div style="margin-bottom:8px;color:var(--coral);font-weight:700">⚠️ Emergency: Diastat 12.5mg rectal — give for seizure >5 min, then CALL 911</div>
+<table style="width:100%;border-collapse:collapse">
+<thead><tr style="color:var(--teal);border-bottom:1px solid rgba(255,255,255,0.1)">
+<th style="text-align:left;padding:4px 6px">Medication</th>
+<th style="text-align:left;padding:4px 6px">Dose &amp; Route</th>
+<th style="text-align:left;padding:4px 6px">When</th>
+</tr></thead><tbody>
+<tr style="border-bottom:1px solid rgba(255,255,255,0.05)"><td style="padding:4px 6px">pantoprazole (ProtoNix) 40mg</td><td style="padding:4px 6px">1 tab oral</td><td style="padding:4px 6px">Morning — do not crush</td></tr>
+<tr style="border-bottom:1px solid rgba(255,255,255,0.05)"><td style="padding:4px 6px">clonidine ER (Kapvay) 0.1mg</td><td style="padding:4px 6px">1 tab oral</td><td style="padding:4px 6px">Twice daily</td></tr>
+<tr style="border-bottom:1px solid rgba(255,255,255,0.05)"><td style="padding:4px 6px">clonidine HCl (Catapres) 0.1mg</td><td style="padding:4px 6px">1 tab oral</td><td style="padding:4px 6px">Bedtime</td></tr>
+<tr style="border-bottom:1px solid rgba(255,255,255,0.05)"><td style="padding:4px 6px">clonidine HCl 0.05mg PRN</td><td style="padding:4px 6px">1 tab oral</td><td style="padding:4px 6px">Twice daily as needed (agitation)</td></tr>
+<tr style="border-bottom:1px solid rgba(255,255,255,0.05)"><td style="padding:4px 6px">cariprazine (Vraylar) 1.5mg</td><td style="padding:4px 6px">1 capsule oral</td><td style="padding:4px 6px">Daily</td></tr>
+<tr style="border-bottom:1px solid rgba(255,255,255,0.05)"><td style="padding:4px 6px">cholecalciferol (Vit D-3) 2000IU</td><td style="padding:4px 6px">1 tab oral</td><td style="padding:4px 6px">Daily</td></tr>
+<tr style="border-bottom:1px solid rgba(255,255,255,0.05)"><td style="padding:4px 6px">docusate sodium (Colace) 100mg</td><td style="padding:4px 6px">1 capsule oral</td><td style="padding:4px 6px">Daily</td></tr>
+<tr style="border-bottom:1px solid rgba(255,255,255,0.05)"><td style="padding:4px 6px">bisacodyl (Dulcolax) 5mg</td><td style="padding:4px 6px">1 tab oral</td><td style="padding:4px 6px">Daily — do not crush</td></tr>
+<tr style="border-bottom:1px solid rgba(255,255,255,0.05)"><td style="padding:4px 6px">magnesium hydroxide (Milk of Magnesia)</td><td style="padding:4px 6px">15 mL oral</td><td style="padding:4px 6px">Bedtime</td></tr>
+<tr style="border-bottom:1px solid rgba(255,255,255,0.05)"><td style="padding:4px 6px">famotidine (Pepcid) 20mg</td><td style="padding:4px 6px">1 tab oral</td><td style="padding:4px 6px">Twice daily</td></tr>
+<tr style="border-bottom:1px solid rgba(255,255,255,0.05)"><td style="padding:4px 6px">polyethylene glycol (Miralax) 17g</td><td style="padding:4px 6px">17g in 8oz fluid</td><td style="padding:4px 6px">Daily via G tube</td></tr>
+<tr style="border-bottom:1px solid rgba(255,255,255,0.05)"><td style="padding:4px 6px">pancrelipase (Creon) 24000u</td><td style="padding:4px 6px">1 capsule oral</td><td style="padding:4px 6px">With snacks/meals (up to 4×/day)</td></tr>
+<tr style="border-bottom:1px solid rgba(255,255,255,0.05)"><td style="padding:4px 6px">ondansetron (Zofran) 4mg PRN</td><td style="padding:4px 6px">5 mL oral</td><td style="padding:4px 6px">Up to 3×/day as needed (nausea)</td></tr>
+<tr style="color:var(--coral);font-weight:600"><td style="padding:4px 6px">⚠️ diazepam (Diastat) 12.5mg</td><td style="padding:4px 6px">12.5mg rectal</td><td style="padding:4px 6px">Seizure &gt;5 min — CALL 911</td></tr>
+</tbody></table></div>`;
+  try {
+    await db.collection('facilities').doc(FACILITY).set(
+      { careProfile: { clMeds, medRefHtml } }, { merge: true }
+    );
+    Object.assign(careProfile, { clMeds, medRefHtml });
+    applyCareProfile();
+    const msg = document.getElementById('cs-msg');
+    if (msg) { msg.textContent = '✓ Medication list saved (14 meds)'; setTimeout(() => msg.textContent = '', 4000); }
+  } catch(e) { alert('Could not save medications: ' + e.message); }
 }
 
 // ── Care Log Medication Log ──
