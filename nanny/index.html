@@ -6689,7 +6689,7 @@ async function saveCareSettings() {
 }
 
 async function seedMedications() {
-  if (!confirm('Initialize the medication list from medical records? This will overwrite any existing list.')) return;
+  if (!confirm('Add missing medications from medical records?\n\nThis will ADD new medications to your existing list without removing any.')) return;
   const clMeds = [
     { label:'ProtoNix 40mg',       name:'pantoprazole (ProtoNix) 40mg',         sig:'1 tab by mouth every morning — do not crush/chew/split' },
     { label:'Kapvay 0.1mg',        name:'clonidine ER (Kapvay) 0.1mg',          sig:'1 tab by mouth twice daily (sustained-release)' },
@@ -6729,14 +6729,22 @@ async function seedMedications() {
 <tr style="border-bottom:1px solid rgba(255,255,255,0.05)"><td style="padding:4px 6px">ondansetron (Zofran) 4mg PRN</td><td style="padding:4px 6px">5 mL oral</td><td style="padding:4px 6px">Up to 3×/day as needed (nausea)</td></tr>
 <tr style="color:var(--coral);font-weight:600"><td style="padding:4px 6px">⚠️ diazepam (Diastat) 12.5mg</td><td style="padding:4px 6px">12.5mg rectal</td><td style="padding:4px 6px">Seizure &gt;5 min — CALL 911</td></tr>
 </tbody></table></div>`;
+  const existing = careProfile.clMeds || [];
+  const existingNames = new Set(existing.map(m => m.name.toLowerCase()));
+  const toAdd = clMeds.filter(m => !existingNames.has(m.name.toLowerCase()));
+  if (!toAdd.length) {
+    alert('All medications from medical records are already in your list. Nothing to add.');
+    return;
+  }
+  const merged = [...existing, ...toAdd];
   try {
     await db.collection('facilities').doc(FACILITY).set(
-      { careProfile: { clMeds, medRefHtml } }, { merge: true }
+      { careProfile: { clMeds: merged, medRefHtml } }, { merge: true }
     );
-    Object.assign(careProfile, { clMeds, medRefHtml });
+    Object.assign(careProfile, { clMeds: merged, medRefHtml });
     applyCareProfile();
     const msg = document.getElementById('cs-msg');
-    if (msg) { msg.textContent = '✓ Medication list saved (14 meds)'; setTimeout(() => msg.textContent = '', 4000); }
+    if (msg) { msg.textContent = `✓ Added ${toAdd.length} medication(s) from records`; setTimeout(() => msg.textContent = '', 4000); }
   } catch(e) { alert('Could not save medications: ' + e.message); }
 }
 
