@@ -2120,11 +2120,6 @@
                 <div class="fg" style="margin-bottom:0">
                   <select id="food-meal" class="fg-select">
                     <option value="">— Select meal —</option>
-                    <option value="Noodles">🍜 Noodles</option>
-                    <option value="Nuggets">🍗 Nuggets</option>
-                    <option value="Fries">🍟 Fries</option>
-                    <option value="Chocolate Toast">🍞 Chocolate Toast</option>
-                    <option value="Snacks">🍪 Snacks</option>
                   </select>
                 </div>
                 <div class="fg qty-f" style="margin-bottom:0"><input type="number" id="food-qty" placeholder="Qty" min="1" value="1" class="fg-input"></div>
@@ -4472,7 +4467,15 @@ async function logFood() {
   } catch (e) { showToast(e.message, true); }
 }
 
+function populateFoodMealSel() {
+  const sel = document.getElementById('food-meal');
+  if (!sel) return;
+  sel.innerHTML = '<option value="">— Select meal —</option>' +
+    FOOD_LIBRARY.map(f => `<option value="${f.name}">${f.name}</option>`).join('');
+}
+
 async function loadFoodLog() {
+  populateFoodMealSel();
   const list = document.getElementById('food-log-list');
   if (!list) return;
   try {
@@ -4500,9 +4503,10 @@ async function loadFoodLog() {
         const ts   = e.timestamp?.toDate?.() || new Date();
         const time = ts.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
         const del  = isAdmin ? `<button class="x-btn" style="float:right;margin:-2px -4px 0 0" onclick="deleteFoodEntry('${e.id}')">✕</button>` : '';
+        const badge = e.fromCareLog ? `<span style="font-size:0.68rem;background:rgba(0,229,160,0.15);color:var(--mint);border-radius:4px;padding:1px 5px;margin-left:4px">care log</span>` : '';
         return `<div class="food-log-entry" id="fe-${e.id}">
           ${del}
-          <div class="food-log-meal">${escHtml(e.meal)} × ${e.qty}${e.notes ? ` — <span style="font-weight:400;color:var(--muted)">${escHtml(e.notes)}</span>` : ''}</div>
+          <div class="food-log-meal">${escHtml(e.meal)} × ${e.qty}${badge}${e.notes ? ` — <span style="font-weight:400;color:var(--muted)">${escHtml(e.notes)}</span>` : ''}</div>
           <div class="food-log-meta">By ${escHtml(e.userName)} · ${time}</div>
         </div>`;
       }).join('');
@@ -6275,12 +6279,27 @@ async function addCLFood() {
     const ref = await db.collection('care_food').add(entry);
     clFoodEntries.push({ id: ref.id, ...entry });
     clFoodEntries.sort((a,b) => (a.time||'').localeCompare(b.time||''));
+
+    // Mirror to caregiver foodlog so staff don't duplicate
+    await db.collection('foodlog').add({
+      meal: itemName,
+      qty: amount,
+      notes: `${pct}% eaten · ${entry.kcal.toFixed(0)} kcal — from care log`,
+      userId:   currentUser.uid,
+      userName: currentData?.name || currentUser.email,
+      facility: FACILITY,
+      date:     careDate,
+      fromCareLog: true,
+      timestamp: firebase.firestore.FieldValue.serverTimestamp()
+    });
+
     document.getElementById('cf-item').value = '';
     document.getElementById('cf-custom').value = '';
     document.getElementById('cf-amount').value = '1';
     renderCLFood();
     renderCLSummary();
     updateNextFeedBanner(); // meal may push next tube feed time
+    loadFoodLog(); // refresh caregiver food log panel
   } catch(e) { alert('Could not save food entry: ' + e.message); console.error(e); }
 }
 
