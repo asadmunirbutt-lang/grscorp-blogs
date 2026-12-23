@@ -3336,22 +3336,23 @@ async function loadPreviousShiftSummary() {
   const SHIFT_LABELS = { morning: '🌅 Morning', midday: '☀️ Midday', night: '🌙 Night', saturday: '🏖️ Saturday', sunday: '🌿 Sunday' };
 
   try {
+    // Single-field query only to avoid compound index requirement; filter client-side
     const snap = await db.collection('submissions')
-      .where('facility', '==', facility)
-      .where('shift', '==', prev.shift)
-      .where('date', '==', prevDate)
       .orderBy('timestamp', 'desc')
+      .limit(120)
       .get();
 
-    if (snap.empty) {
+    const allDocs = snap.docs.map(d => d.data())
+      .filter(s => s.facility === facility && s.shift === prev.shift && s.date === prevDate);
+
+    if (!allDocs.length) {
       panel.innerHTML = `<div class="psp-card"><div class="psp-hdr" style="cursor:default">📋 ${SHIFT_LABELS[prev.shift] || prev.shift} shift — <span style="color:var(--coral);margin-left:4px">nothing submitted</span></div></div>`;
       return;
     }
 
-    // Keep latest submission per room
+    // Keep latest submission per room (docs already desc by timestamp)
     const byRoom = {};
-    snap.docs.forEach(doc => {
-      const data = doc.data();
+    allDocs.forEach(data => {
       if (!byRoom[data.roomId]) byRoom[data.roomId] = data;
     });
 
