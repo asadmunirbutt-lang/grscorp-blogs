@@ -3354,9 +3354,10 @@ async function loadPreviousShiftSummary() {
   const prev = PREV_SHIFT_MAP[selectedShift];
   if (!prev) return;
 
+  // Use local date (same as how submissions store their date) — NOT toISOString() which is UTC
   const d = new Date();
   d.setDate(d.getDate() + prev.dateDelta);
-  const prevDate = d.toISOString().slice(0, 10);
+  const prevDate = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
   const facility = currentData?.facility || FACILITY;
   const SHIFT_LABELS = Object.fromEntries(
     Object.entries(shiftConfig).map(([k, v]) => [k, v.emoji + ' ' + v.name])
@@ -3366,7 +3367,7 @@ async function loadPreviousShiftSummary() {
     // Single-field query only to avoid compound index requirement; filter client-side
     const snap = await db.collection('submissions')
       .orderBy('timestamp', 'desc')
-      .limit(120)
+      .limit(300)
       .get();
 
     const allDocs = snap.docs.map(d => d.data())
