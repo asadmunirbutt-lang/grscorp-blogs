@@ -2016,21 +2016,21 @@
           <div class="sg-label">📅 Weekdays (Mon–Fri)</div>
           <div class="shift-cards">
             <button class="shift-card s-morning" onclick="selectShift('morning', this, 'weekdays')">
-              <span class="shift-emoji">🌅</span>
-              <span class="shift-name">Morning</span>
-              <span class="shift-time">6AM–2PM</span>
+              <span class="shift-emoji" id="emoji-morning">🌅</span>
+              <span class="shift-name" id="sname-morning">Morning</span>
+              <span class="shift-time" id="stime-morning">6AM–2PM</span>
               <span class="shift-who" id="who-morning"></span>
             </button>
             <button class="shift-card s-midday" onclick="selectShift('midday', this, 'weekdays')">
-              <span class="shift-emoji">☀️</span>
-              <span class="shift-name">Midday</span>
-              <span class="shift-time">2PM–10PM</span>
+              <span class="shift-emoji" id="emoji-midday">🌇</span>
+              <span class="shift-name" id="sname-midday">Evening</span>
+              <span class="shift-time" id="stime-midday">2PM–10PM</span>
               <span class="shift-who" id="who-midday"></span>
             </button>
             <button class="shift-card s-night" onclick="selectShift('night', this, 'weekdays')">
-              <span class="shift-emoji">🌙</span>
-              <span class="shift-name">Night</span>
-              <span class="shift-time">10PM–6AM</span>
+              <span class="shift-emoji" id="emoji-night">🌙</span>
+              <span class="shift-name" id="sname-night">Overnight</span>
+              <span class="shift-time" id="stime-night">10PM–6AM</span>
               <span class="shift-who" id="who-night"></span>
             </button>
           </div>
@@ -2269,6 +2269,7 @@
           <button class="asub-btn active" onclick="switchAdminTab('staff')">👥 Staff</button>
           <button class="asub-btn" onclick="switchAdminTab('tasks')">📋 Tasks</button>
           <button class="asub-btn" onclick="switchAdminTab('callouts')">📵 Call-Outs</button>
+          <button class="asub-btn" onclick="switchAdminTab('shifts')">🕐 Shifts</button>
         </div>
       </div>
 
@@ -2360,6 +2361,18 @@
           <h3>📋 Call-Out History</h3>
           <div id="co-summary" style="font-size:0.78rem;color:var(--muted);margin-bottom:10px"></div>
           <div id="callouts-list"><div class="empty-state">No call-outs logged yet</div></div>
+        </div>
+      </div>
+
+      <!-- Shifts config -->
+      <div class="admin-panel" id="ap-shifts">
+        <div class="panel-card">
+          <h3>🕐 Customize Shift Names &amp; Times</h3>
+          <p style="font-size:0.82rem;color:var(--muted);margin:0 0 14px">Set the actual shift names and hours for your household. These appear on the shift picker for all staff.</p>
+          <div id="shift-cfg-rows">
+            <!-- populated by renderShiftConfigEditor() -->
+          </div>
+          <button class="btn btn-primary" style="margin-top:12px" onclick="saveShiftConfig()">💾 Save Shift Names</button>
         </div>
       </div>
 
@@ -3196,6 +3209,7 @@ async function showAppScreen() {
   await loadRooms();
   await loadCareProfile(isAdmin);
   applyRestoredShiftUI();
+  loadShiftConfig();
   loadShiftRoster();
   loadNotes();
   loadSupplies();
@@ -3229,10 +3243,11 @@ function switchTab(tab) {
 }
 
 function switchAdminTab(tab) {
-  const tabs = ['staff','tasks','callouts'];
+  const tabs = ['staff','tasks','callouts','shifts'];
   document.querySelectorAll('.asub-btn').forEach((b, i) => b.classList.toggle('active', tabs[i] === tab));
   tabs.forEach(t => document.getElementById('ap-' + t)?.classList.toggle('active', t === tab));
   if (tab === 'callouts') loadCallOuts();
+  if (tab === 'shifts') renderShiftConfigEditor();
 }
 
 // ================================================================
@@ -3343,7 +3358,9 @@ async function loadPreviousShiftSummary() {
   d.setDate(d.getDate() + prev.dateDelta);
   const prevDate = d.toISOString().slice(0, 10);
   const facility = currentData?.facility || FACILITY;
-  const SHIFT_LABELS = { morning: '🌅 Morning', midday: '☀️ Midday', night: '🌙 Night', saturday: '🏖️ Saturday', sunday: '🌿 Sunday' };
+  const SHIFT_LABELS = Object.fromEntries(
+    Object.entries(shiftConfig).map(([k, v]) => [k, v.emoji + ' ' + v.name])
+  );
 
   try {
     // Single-field query only to avoid compound index requirement; filter client-side
@@ -3432,6 +3449,83 @@ async function loadPreviousShiftSummary() {
       <div class="psp-body" style="display:none">${bodyHtml}</div>
     </div>`;
   } catch(e) { console.warn('prev shift load failed', e); }
+}
+
+const DEFAULT_SHIFT_CONFIG = {
+  morning:  { emoji: '🌅', name: 'Morning',   hours: '6AM–2PM'  },
+  midday:   { emoji: '🌇', name: 'Evening',   hours: '2PM–10PM' },
+  night:    { emoji: '🌙', name: 'Overnight', hours: '10PM–6AM' },
+  saturday: { emoji: '🏖️', name: 'Saturday',  hours: 'Weekend'  },
+  sunday:   { emoji: '🌿', name: 'Sunday',    hours: 'Weekend'  },
+};
+let shiftConfig = JSON.parse(JSON.stringify(DEFAULT_SHIFT_CONFIG));
+
+async function loadShiftConfig() {
+  try {
+    const snap = await db.collection('facilities').doc(FACILITY).get();
+    const cfg = snap.data()?.shiftConfig;
+    if (cfg) {
+      Object.keys(DEFAULT_SHIFT_CONFIG).forEach(k => {
+        if (cfg[k]) shiftConfig[k] = { ...DEFAULT_SHIFT_CONFIG[k], ...cfg[k] };
+      });
+    }
+    applyShiftConfigToCards();
+  } catch(e) {}
+}
+
+function applyShiftConfigToCards() {
+  Object.entries(shiftConfig).forEach(([shift, cfg]) => {
+    const eName = document.getElementById('sname-' + shift);
+    const eTime = document.getElementById('stime-' + shift);
+    const eEmoji = document.getElementById('emoji-' + shift);
+    if (eName)  eName.textContent  = cfg.name;
+    if (eTime)  eTime.textContent  = cfg.hours;
+    if (eEmoji) eEmoji.textContent = cfg.emoji;
+  });
+}
+
+function renderShiftConfigEditor() {
+  const container = document.getElementById('shift-cfg-rows');
+  if (!container) return;
+  const shifts = [
+    { id: 'morning', label: 'Weekday Shift 1' },
+    { id: 'midday',  label: 'Weekday Shift 2' },
+    { id: 'night',   label: 'Weekday Shift 3' },
+    { id: 'saturday', label: 'Weekend Shift A' },
+    { id: 'sunday',   label: 'Weekend Shift B' },
+  ];
+  container.innerHTML = shifts.map(s => {
+    const cfg = shiftConfig[s.id] || DEFAULT_SHIFT_CONFIG[s.id];
+    return `<div style="background:rgba(255,255,255,0.03);border-radius:8px;padding:12px;margin-bottom:10px">
+      <div style="font-size:0.75rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px">${s.label}</div>
+      <div style="display:grid;grid-template-columns:60px 1fr 1fr;gap:8px;align-items:center">
+        <div class="fg" style="margin:0"><label style="font-size:0.72rem">Emoji</label>
+          <input type="text" id="scfg-emoji-${s.id}" value="${cfg.emoji}" style="text-align:center;font-size:1.3rem" maxlength="4"></div>
+        <div class="fg" style="margin:0"><label style="font-size:0.72rem">Name</label>
+          <input type="text" id="scfg-name-${s.id}" value="${cfg.name}" placeholder="e.g. Morning"></div>
+        <div class="fg" style="margin:0"><label style="font-size:0.72rem">Hours</label>
+          <input type="text" id="scfg-hours-${s.id}" value="${cfg.hours}" placeholder="e.g. 6AM–2PM"></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function saveShiftConfig() {
+  const shifts = ['morning','midday','night','saturday','sunday'];
+  const newCfg = {};
+  shifts.forEach(id => {
+    newCfg[id] = {
+      emoji: (document.getElementById('scfg-emoji-' + id)?.value || DEFAULT_SHIFT_CONFIG[id].emoji).trim(),
+      name:  (document.getElementById('scfg-name-'  + id)?.value || DEFAULT_SHIFT_CONFIG[id].name).trim(),
+      hours: (document.getElementById('scfg-hours-' + id)?.value || DEFAULT_SHIFT_CONFIG[id].hours).trim(),
+    };
+  });
+  try {
+    await db.collection('facilities').doc(FACILITY).set({ shiftConfig: newCfg }, { merge: true });
+    shiftConfig = newCfg;
+    applyShiftConfigToCards();
+    showToast('Shift names saved ✓', 'success');
+  } catch(e) { showToast('Save failed: ' + e.message, 'error'); }
 }
 
 async function saveShiftRoster() {
