@@ -3345,11 +3345,6 @@ async function loadPreviousShiftSummary() {
     const allDocs = snap.docs.map(d => d.data())
       .filter(s => s.facility === facility && s.shift === prev.shift && s.date === prevDate);
 
-    if (!allDocs.length) {
-      panel.innerHTML = `<div class="psp-card"><div class="psp-hdr" style="cursor:default">📋 ${SHIFT_LABELS[prev.shift] || prev.shift} shift — <span style="color:var(--coral);margin-left:4px">nothing submitted</span></div></div>`;
-      return;
-    }
-
     // Keep latest submission per room (docs already desc by timestamp)
     const byRoom = {};
     allDocs.forEach(data => {
@@ -3357,47 +3352,72 @@ async function loadPreviousShiftSummary() {
     });
 
     // Workers who did the shift
-    const workers = [...new Set(snap.docs.map(d => { const n = d.data().userName; return n && n !== d.data().userEmail ? n.split(' ')[0] : (d.data().userEmail || '').split('@')[0]; }))];
+    const workers = [...new Set(allDocs.map(d => { const n = d.userName; return n && n !== d.userEmail ? n.split(' ')[0] : (d.userEmail || '').split('@')[0]; }))];
     const when = prev.dateDelta < 0 ? 'yesterday' : 'today';
 
-    // Rooms not covered by this shift (compare against loaded rooms list)
-    const coveredIds = new Set(Object.keys(byRoom));
-    const notCovered = rooms.filter(r => r.id !== 'laundry-room' && !coveredIds.has(r.id));
+    // All rooms except laundry (these should all be submitted each shift)
+    const expectedRooms = rooms.filter(r => r.id !== 'laundry-room');
+    const coveredIds    = new Set(Object.keys(byRoom));
+    const notCovered    = expectedRooms.filter(r => !coveredIds.has(r.id));
+
+    // Summary counts for the header badge
+    const totalDone    = Object.values(byRoom).reduce((s, sub) => s + (sub.tasks||[]).filter(t => t.status==='yes').length, 0);
+    const totalMissed  = Object.values(byRoom).reduce((s, sub) => s + (sub.tasks||[]).filter(t => t.status==='carry-over').length, 0);
+    const nothingLabel = !allDocs.length ? ' — <span style="color:var(--coral)">shift not submitted</span>' : '';
 
     let bodyHtml = '';
-    Object.values(byRoom).forEach(sub => {
-      const tasks = sub.tasks || [];
-      const done   = tasks.filter(t => t.status === 'yes');
-      const missed = tasks.filter(t => t.status === 'carry-over');
-      const noNeed = tasks.filter(t => t.status === 'not-needed');
 
-      let detail = '';
-      if (done.length) {
-        const taskList = done.map(t => {
-          const time = t.markedAt ? `<span class="psp-time">(${new Date(t.markedAt).toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'})})</span>` : '';
-          return t.name + ' ' + time;
-        }).join(', ');
-        detail += `<div class="psp-done-line">✅ ${done.length} done — <span style="opacity:0.75;font-size:0.76rem">${taskList}</span></div>`;
-      }
-      if (missed.length) {
-        detail += `<div class="psp-miss-line">⏳ Carry-over: ${missed.map(t => t.name + (t.laterNote ? ' (' + t.laterNote + ')' : '')).join(', ')}</div>`;
-      }
-      if (noNeed.length) {
-        detail += `<div class="psp-skip-line">🚫 Not needed: ${noNeed.map(t => t.name).join(', ')}</div>`;
-      }
-      if (!done.length && !missed.length) detail = `<div class="psp-miss-line">No tasks recorded</div>`;
+    if (!allDocs.length) {
+      // Shift was entirely not submitted — list all expected rooms as missed
+      bodyHtml = `<div class="psp-miss-line" style="padding:6px 0;font-size:0.82rem">
+        ⚠️ The ${SHIFT_LABELS[prev.shift]} shift submitted <strong>nothing</strong>.<br>
+        These rooms were expected:
+      </div>`;
+      expectedRooms.forEach(r => {
+        bodyHtml += `<div class="psp-room"><div class="psp-rname psp-unsub">${r.emoji||'🏠'} ${r.name}</div><div class="psp-detail psp-unsub">❌ Not submitted</div></div>`;
+      });
+    } else {
+      Object.values(byRoom).forEach(sub => {
+        const tasks  = sub.tasks || [];
+        const done   = tasks.filter(t => t.status === 'yes');
+        const missed = tasks.filter(t => t.status === 'carry-over');
+        const noNeed = tasks.filter(t => t.status === 'not-needed');
 
-      bodyHtml += `<div class="psp-room"><div class="psp-rname">${sub.room}</div><div class="psp-detail">${detail}</div></div>`;
-    });
+        let detail = '';
+        if (done.length) {
+          const taskList = done.map(t => {
+            const time = t.markedAt ? `<span class="psp-time">(${new Date(t.markedAt).toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'})})</span>` : '';
+            return t.name + ' ' + time;
+          }).join(', ');
+          detail += `<div class="psp-done-line">✅ ${done.length} done — <span style="opacity:0.75;font-size:0.76rem">${taskList}</span></div>`;
+        }
+        if (missed.length) {
+          detail += `<div class="psp-miss-line">⏳ Carry-over: ${missed.map(t => t.name + (t.laterNote ? ' (' + t.laterNote + ')' : '')).join(', ')}</div>`;
+        }
+        if (noNeed.length) {
+          detail += `<div class="psp-skip-line">🚫 Not needed: ${noNeed.map(t => t.name).join(', ')}</div>`;
+        }
+        if (!done.length && !missed.length) detail = `<div class="psp-miss-line">No tasks recorded</div>`;
+        bodyHtml += `<div class="psp-room"><div class="psp-rname">${sub.room}</div><div class="psp-detail">${detail}</div></div>`;
+      });
 
-    if (notCovered.length) {
-      bodyHtml += `<div class="psp-room"><div class="psp-rname psp-unsub">❌ Not submitted</div><div class="psp-detail psp-unsub">${notCovered.map(r => r.name).join(', ')}</div></div>`;
+      if (notCovered.length) {
+        bodyHtml += `<div class="psp-room">
+          <div class="psp-rname psp-unsub">❌ Not submitted</div>
+          <div class="psp-detail psp-unsub">${notCovered.map(r => r.name).join(', ')}</div>
+        </div>`;
+      }
     }
+
+    const workerStr = workers.length ? ' · ' + workers.join(' + ') : '';
+    const summaryBadge = allDocs.length
+      ? `<span style="margin-left:6px;font-weight:400;font-size:0.76rem;opacity:0.7">${totalDone} done${totalMissed ? ' · ' + totalMissed + ' carry-over' : ''}${notCovered.length ? ' · ' + notCovered.length + ' rooms missed' : ''}</span>`
+      : '';
 
     panel.innerHTML = `<div class="psp-card">
       <div class="psp-hdr" onclick="const b=this.nextElementSibling;b.style.display=b.style.display==='none'?'':'none'">
-        📋 Previous: <strong style="margin:0 3px">${SHIFT_LABELS[prev.shift]}</strong> (${when}) · ${workers.join(' + ')}
-        <span style="margin-left:auto;opacity:0.5;font-size:0.7rem">▼ tap to expand</span>
+        📋 Previous: <strong style="margin:0 3px">${SHIFT_LABELS[prev.shift]}</strong> (${when})${workerStr}${nothingLabel}${summaryBadge}
+        <span style="margin-left:auto;opacity:0.5;font-size:0.7rem;flex-shrink:0">▼</span>
       </div>
       <div class="psp-body" style="display:none">${bodyHtml}</div>
     </div>`;
