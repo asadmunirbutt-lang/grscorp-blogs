@@ -2018,19 +2018,19 @@
             <button class="shift-card s-morning" onclick="selectShift('morning', this, 'weekdays')">
               <span class="shift-emoji" id="emoji-morning">🌅</span>
               <span class="shift-name" id="sname-morning">Morning</span>
-              <span class="shift-time" id="stime-morning">7AM–4PM</span>
+              <span class="shift-time" id="stime-morning"></span>
               <span class="shift-who" id="who-morning"></span>
             </button>
             <button class="shift-card s-midday" onclick="selectShift('midday', this, 'weekdays')">
-              <span class="shift-emoji" id="emoji-midday">☀️</span>
-              <span class="shift-name" id="sname-midday">Midday</span>
-              <span class="shift-time" id="stime-midday">4PM–10PM</span>
+              <span class="shift-emoji" id="emoji-midday">🌇</span>
+              <span class="shift-name" id="sname-midday">Evening</span>
+              <span class="shift-time" id="stime-midday"></span>
               <span class="shift-who" id="who-midday"></span>
             </button>
             <button class="shift-card s-night" onclick="selectShift('night', this, 'weekdays')">
-              <span class="shift-emoji" id="emoji-night">🌙</span>
-              <span class="shift-name" id="sname-night">Night</span>
-              <span class="shift-time" id="stime-night">10PM–7AM</span>
+              <span class="shift-emoji" id="emoji-night">🔄</span>
+              <span class="shift-name" id="sname-night">Overlap</span>
+              <span class="shift-time" id="stime-night"></span>
               <span class="shift-who" id="who-night"></span>
             </button>
           </div>
@@ -2042,13 +2042,13 @@
             <button class="shift-card s-morning" onclick="selectShift('saturday', this, 'weekends')">
               <span class="shift-emoji" id="emoji-saturday">🏖️</span>
               <span class="shift-name" id="sname-saturday">Saturday</span>
-              <span class="shift-time" id="stime-saturday">7AM–10PM</span>
+              <span class="shift-time" id="stime-saturday"></span>
               <span class="shift-who" id="who-saturday"></span>
             </button>
             <button class="shift-card s-night" onclick="selectShift('sunday', this, 'weekends')">
               <span class="shift-emoji" id="emoji-sunday">🌿</span>
               <span class="shift-name" id="sname-sunday">Sunday</span>
-              <span class="shift-time" id="stime-sunday">7AM–10PM</span>
+              <span class="shift-time" id="stime-sunday"></span>
               <span class="shift-who" id="who-sunday"></span>
             </button>
           </div>
@@ -2344,11 +2344,11 @@
           <div class="fg">
             <label>Shift</label>
             <select id="co-shift">
-              <option value="morning">Morning ☀️</option>
-              <option value="mid">Mid 🌤</option>
-              <option value="night">Night 🌙</option>
-              <option value="saturday">A Shift 🅰 (Weekend)</option>
-              <option value="sunday">B Shift 🅱 (Weekend)</option>
+              <option value="morning">Morning 🌅</option>
+              <option value="midday">Evening 🌇</option>
+              <option value="night">Overlap 🔄</option>
+              <option value="saturday">Saturday 🏖️</option>
+              <option value="sunday">Sunday 🌿</option>
             </select>
           </div>
           <div class="fg">
@@ -3453,11 +3453,11 @@ async function loadPreviousShiftSummary() {
 }
 
 const DEFAULT_SHIFT_CONFIG = {
-  morning:  { emoji: '🌅', name: 'Morning',  hours: '7AM–4PM'   },
-  midday:   { emoji: '☀️', name: 'Midday',   hours: '4PM–10PM'  },
-  night:    { emoji: '🌙', name: 'Night',    hours: '10PM–7AM'  },
-  saturday: { emoji: '🏖️', name: 'Saturday', hours: '7AM–10PM' },
-  sunday:   { emoji: '🌿', name: 'Sunday',   hours: '7AM–10PM' },
+  morning:  { emoji: '🌅', name: 'Morning',  hours: '' },
+  midday:   { emoji: '🌇', name: 'Evening',  hours: '' },
+  night:    { emoji: '🔄', name: 'Overlap',  hours: '' },
+  saturday: { emoji: '🏖️', name: 'Saturday', hours: '' },
+  sunday:   { emoji: '🌿', name: 'Sunday',   hours: '' },
 };
 let shiftConfig = JSON.parse(JSON.stringify(DEFAULT_SHIFT_CONFIG));
 
@@ -3533,12 +3533,15 @@ async function saveShiftRoster() {
   if (!currentUser || !selectedShift) return;
   const firstName = (currentData?.name || currentUser.email || '').split(' ')[0].split('@')[0];
   const key = localDateStr() + '_' + selectedShift;
+  const at = Date.now();
   try {
     await db.collection('facilities').doc(FACILITY).set(
-      { shiftRoster: { [key]: { name: firstName, uid: currentUser.uid, at: Date.now() } } },
+      { shiftRoster: { [key]: { name: firstName, uid: currentUser.uid, at } } },
       { merge: true }
     );
-    renderShiftRoster({ [key]: { name: firstName } });
+    // Show start time on own card immediately
+    const tEl = document.getElementById('stime-' + selectedShift);
+    if (tEl) tEl.textContent = 'Started ' + new Date(at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
   } catch(e) { console.warn('shift roster save failed', e); }
 }
 
@@ -3553,10 +3556,18 @@ async function loadShiftRoster() {
 function renderShiftRoster(roster) {
   const today = localDateStr();
   ['morning','midday','night','saturday','sunday'].forEach(shift => {
-    const el = document.getElementById('who-' + shift);
-    if (!el) return;
-    const entry = roster[today + '_' + shift];
-    el.textContent = entry?.name ? '👤 ' + entry.name : '';
+    const whoEl  = document.getElementById('who-'   + shift);
+    const timeEl = document.getElementById('stime-' + shift);
+    const entry  = roster[today + '_' + shift];
+    if (!entry?.name) {
+      if (whoEl)  whoEl.textContent  = '';
+      if (timeEl && !timeEl.textContent) timeEl.textContent = '';
+      return;
+    }
+    if (whoEl)  whoEl.textContent  = '👤 ' + entry.name;
+    if (timeEl) timeEl.textContent = entry.at
+      ? 'Started ' + new Date(entry.at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})
+      : '';
   });
 }
 
@@ -5220,7 +5231,7 @@ async function logCallOut() {
   const reason    = document.getElementById('co-reason').value.trim();
   if (!staffName) { showToast('Select a staff member', true); return; }
   if (!date)      { showToast('Select a date', true); return; }
-  const shiftLabels = { morning:'Morning ☀️', mid:'Mid 🌤', night:'Night 🌙', saturday:'A Shift 🅰', sunday:'B Shift 🅱' };
+  const shiftLabels = { morning:'Morning 🌅', midday:'Evening 🌇', night:'Overlap 🔄', saturday:'Saturday 🏖️', sunday:'Sunday 🌿' };
   try {
     await db.collection('callouts').add({
       staffName,
@@ -5305,7 +5316,7 @@ async function deleteCallOut(id) {
 const BOT_KB = [
   // ── APP USAGE ──
   { k:['shift','morning shift','mid shift','night shift','weekend','a shift','b shift','which shift','my shift'],
-    a:`**Available shifts:**\n• Weekdays: Morning ☀️ · Mid 🌤 · Night 🌙\n• Weekends: A Shift 🅰 · B Shift 🅱\n\nTap your shift card at the top of the checklist screen. Once you select it, your shift locks so it can be tracked — admin can change it if needed.` },
+    a:`**Available shifts:**\n• Weekdays: Morning 🌅 · Evening 🌇 · Overlap 🔄\n• Weekends: Saturday 🏖️ · Sunday 🌿\n\nTap your shift card at the top of the checklist screen. Once you select it, your shift locks so it can be tracked — admin can change it if needed.` },
 
   { k:['checklist','how to use','how do i','submit room','complete room','task','room','rooms','start shift'],
     a:`**Checklist flow:**\n1. Select your shift at the top\n2. Pick a room from the dropdown\n3. Mark each task: ✅ Yes · 🚫 Not Needed · ⏳ Later\n4. Tap **Submit Room** when done\n\nThere are 17 rooms across 2 floors. Work through as many as your shift covers.` },
