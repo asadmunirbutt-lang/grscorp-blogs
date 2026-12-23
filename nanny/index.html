@@ -2225,6 +2225,30 @@
             </div>
           </div>
 
+          <!-- Medication Log (all staff) -->
+          <div class="laundry-inline" id="sec-medlog">
+            <div class="laundry-inline-hdr" style="border-bottom-color:rgba(0,188,212,0.2)">
+              <span style="color:var(--teal)">💊 Medication Log</span>
+              <div style="display:flex;gap:6px">
+                <button class="laundry-log-toggle" id="medlog-log-toggle" onclick="toggleSection('medlog')" style="background:rgba(0,188,212,0.12);border-color:rgba(0,188,212,0.35);color:var(--teal)">+ Log</button>
+                <button class="laundry-hist-toggle" id="medlog-hist-toggle" onclick="toggleSectionHistory('medlog')">📋 History</button>
+              </div>
+            </div>
+            <div class="laundry-controls" id="medlog-controls" style="display:none">
+              <div id="medlog-quick-btns" style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px"></div>
+              <input type="text" id="medlog-name" placeholder="Medication name" class="fg-input" style="width:100%;margin-bottom:6px">
+              <div class="input-row" style="margin-bottom:6px">
+                <input type="text" id="medlog-dose" placeholder="Dose (e.g. 15mL)" class="fg-input">
+                <input type="time" id="medlog-time" class="fg-input" style="max-width:120px">
+              </div>
+              <input type="text" id="medlog-notes" placeholder="Notes (optional)" class="fg-input" style="width:100%;margin-bottom:6px">
+              <button class="ltype-btn" style="width:100%;justify-content:center;color:var(--teal);border-color:rgba(0,188,212,0.4);margin-bottom:4px" onclick="logMedFromChecklist()">💊 Log Medication</button>
+            </div>
+            <div class="laundry-hist-panel" id="medlog-hist-panel" style="display:none">
+              <div id="medlog-list"></div>
+            </div>
+          </div>
+
           <!-- SIB / Elopement Log (all staff) -->
           <div class="laundry-inline" id="sec-sib">
             <div class="laundry-inline-hdr" style="border-bottom-color:rgba(255,82,82,0.2)">
@@ -3120,6 +3144,7 @@ function applyCareProfile() {
     const other = document.getElementById('clmed-other-btn');
     if (!first && other) { other.classList.add('active'); const o = document.getElementById('clmed-name-other'); if (o) o.style.display = 'block'; }
   }
+  populateMedlogQuickBtns();
   const ref = document.getElementById('cl-meds-ref-body');
   if (ref && careProfile.medRefHtml) { ref.style.color = ''; ref.innerHTML = careProfile.medRefHtml; }
   const warn = document.getElementById('cl-warnings-body');
@@ -3183,11 +3208,11 @@ async function showAppScreen() {
   document.getElementById('shift-admin-badge').style.display = isAdmin ? 'inline-block' : 'none';
   ['sec-incidents'].forEach(id => {
     const el = document.getElementById(id);
-    if (el) el.style.display = isAdmin ? 'block' : 'none';
+    if (el) el.style.display = 'block';
   });
   ['qnav-incidents'].forEach(id => {
     const el = document.getElementById(id);
-    if (el) el.style.display = isAdmin ? 'inline-flex' : 'none';
+    if (el) el.style.display = 'inline-flex';
   });
 
   const name     = currentData?.name || currentUser?.email || '';
@@ -3214,7 +3239,9 @@ async function showAppScreen() {
   voiceShowFab();
   loadCriticalBanners();
 
-  if (isAdmin) { loadStaffList(); populateAdminRoomSel(); loadIncidents(); populateCallOutStaffSel(); }
+  loadIncidents();
+  loadMedlogList();
+  if (isAdmin) { loadStaffList(); populateAdminRoomSel(); populateCallOutStaffSel(); }
 }
 
 function switchTab(tab) {
@@ -4793,6 +4820,108 @@ async function deleteIncident(id) {
   if (el) el.style.opacity = '0.4';
   try { await db.collection('incidents').doc(id).delete(); loadIncidents(); }
   catch (e) { if (el) el.style.opacity = '1'; showToast('Error', true); }
+}
+
+// ================================================================
+//  MEDICATION LOG (checklist left column — all staff)
+// ================================================================
+function populateMedlogQuickBtns() {
+  const container = document.getElementById('medlog-quick-btns');
+  if (!container) return;
+  const meds = careProfile?.clMeds || [];
+  if (!meds.length) { container.style.display = 'none'; return; }
+  container.style.display = 'flex';
+  container.innerHTML = meds.map(m =>
+    `<button class="ltype-btn" style="font-size:0.72rem;padding:3px 8px;${m.danger?'color:#ff5252;border-color:rgba(255,82,82,0.4)':'color:var(--teal);border-color:rgba(0,188,212,0.3)'}"
+      onclick="selectMedlogMed(${JSON.stringify(m.label)},${JSON.stringify(m.name)})">${m.label}</button>`
+  ).join('');
+}
+
+function selectMedlogMed(label, name) {
+  document.getElementById('medlog-name').value = name;
+  document.getElementById('medlog-dose').value = '';
+  document.getElementById('medlog-time').value = new Date().toTimeString().slice(0,5);
+}
+
+async function logMedFromChecklist() {
+  const name  = document.getElementById('medlog-name').value.trim();
+  const dose  = document.getElementById('medlog-dose').value.trim();
+  const time  = document.getElementById('medlog-time').value || new Date().toTimeString().slice(0,5);
+  const notes = document.getElementById('medlog-notes').value.trim();
+  if (!name) { showToast('Enter a medication name', true); return; }
+  try {
+    await db.collection('care_meds').add({
+      med: name, dose: dose || null, time, notes: notes || null,
+      given: true,
+      userId:   currentUser.uid,
+      userName: currentData?.name || currentUser.email,
+      facility: currentData?.facility || FACILITY,
+      date:     localDateStr(),
+      timestamp: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    document.getElementById('medlog-name').value  = '';
+    document.getElementById('medlog-dose').value  = '';
+    document.getElementById('medlog-notes').value = '';
+    showToast('💊 Medication logged');
+    const ctrl = document.getElementById('medlog-controls');
+    const btn  = document.getElementById('medlog-log-toggle');
+    if (ctrl) ctrl.style.display = 'none';
+    if (btn)  btn.classList.remove('active');
+    loadMedlogList();
+  } catch(e) { showToast(e.message, true); }
+}
+
+async function loadMedlogList() {
+  const list = document.getElementById('medlog-list');
+  if (!list) return;
+  try {
+    const myFac = currentData?.facility || FACILITY;
+    const snap  = await db.collection('care_meds').orderBy('timestamp','desc').limit(60).get();
+    const entries = snap.docs.filter(d => d.data().facility === myFac).map(d => ({ id: d.id, ...d.data() }));
+    const hBtn = document.getElementById('medlog-hist-toggle');
+    if (!entries.length) {
+      list.innerHTML = '<div class="empty-state" style="font-size:0.82rem">No medications logged yet</div>';
+      if (hBtn) hBtn.textContent = '📋 History';
+      return;
+    }
+    if (hBtn) hBtn.textContent = `📋 History (${entries.length})`;
+    const today = localDateStr();
+    const byDate = {};
+    entries.forEach(e => { const dk = e.date || '?'; if (!byDate[dk]) byDate[dk] = []; byDate[dk].push(e); });
+    list.innerHTML = '';
+    Object.entries(byDate).forEach(([date, items]) => {
+      const isToday = date === today;
+      const label   = isToday ? 'Today' : new Date(date + 'T12:00:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+      const group   = document.createElement('div');
+      group.className = 'laundry-date-group';
+      const isAdmin = currentData?.role === 'admin';
+      const rows = items.map(e => {
+        const ts   = e.timestamp?.toDate?.() || new Date();
+        const time = ts.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
+        const del  = isAdmin ? `<button class="x-btn" onclick="deleteMedlogEntry('${e.id}')">✕</button>` : '';
+        return `<div class="food-log-entry" id="ml-${e.id}" style="display:flex;align-items:flex-start;gap:6px">
+          <div style="flex:1">
+            <div class="food-log-meal" style="color:var(--teal)">💊 ${escHtml(e.med)}${e.dose?' — '+escHtml(e.dose):''}${e.time?' @ '+fmt12(e.time):''}</div>
+            ${e.notes?`<div style="font-size:0.78rem;color:var(--muted)">${escHtml(e.notes)}</div>`:''}
+            <div class="food-log-meta">By ${escHtml(e.userName)} · ${time}</div>
+          </div>${del}
+        </div>`;
+      }).join('');
+      group.innerHTML = `
+        <div class="laundry-date-hdr" onclick="toggleLaundryGroup(this)">
+          <span>${label} <span style="color:var(--muted);font-weight:400">(${items.length})</span></span>
+          <span class="ldh-arrow ${isToday?'open':''}">▶</span>
+        </div>
+        <div class="laundry-date-entries ${isToday?'open':''}">${rows}</div>`;
+      list.appendChild(group);
+    });
+  } catch(e) { console.warn('MedLog:', e.message); }
+}
+
+async function deleteMedlogEntry(id) {
+  try { await db.collection('care_meds').doc(id).delete(); loadMedlogList(); }
+  catch(e) { showToast('Error', true); }
+}
 }
 
 // ================================================================
