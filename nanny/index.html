@@ -2022,14 +2022,14 @@
               <span class="shift-who" id="who-morning"></span>
             </button>
             <button class="shift-card s-midday" onclick="selectShift('midday', this, 'weekdays')">
-              <span class="shift-emoji" id="emoji-midday">🌇</span>
-              <span class="shift-name" id="sname-midday">Evening</span>
+              <span class="shift-emoji" id="emoji-midday">☀️</span>
+              <span class="shift-name" id="sname-midday">Midday</span>
               <span class="shift-time" id="stime-midday">2PM–10PM</span>
               <span class="shift-who" id="who-midday"></span>
             </button>
             <button class="shift-card s-night" onclick="selectShift('night', this, 'weekdays')">
               <span class="shift-emoji" id="emoji-night">🌙</span>
-              <span class="shift-name" id="sname-night">Overnight</span>
+              <span class="shift-name" id="sname-night">Night</span>
               <span class="shift-time" id="stime-night">10PM–6AM</span>
               <span class="shift-who" id="who-night"></span>
             </button>
@@ -3453,11 +3453,11 @@ async function loadPreviousShiftSummary() {
 }
 
 const DEFAULT_SHIFT_CONFIG = {
-  morning:  { emoji: '🌅', name: 'Morning',   hours: '6AM–2PM'  },
-  midday:   { emoji: '🌇', name: 'Evening',   hours: '2PM–10PM' },
-  night:    { emoji: '🌙', name: 'Overnight', hours: '10PM–6AM' },
-  saturday: { emoji: '🏖️', name: 'Saturday',  hours: 'Weekend'  },
-  sunday:   { emoji: '🌿', name: 'Sunday',    hours: 'Weekend'  },
+  morning:  { emoji: '🌅', name: 'Morning',  hours: '6AM–2PM'  },
+  midday:   { emoji: '☀️', name: 'Midday',   hours: '2PM–10PM' },
+  night:    { emoji: '🌙', name: 'Night',    hours: '10PM–6AM' },
+  saturday: { emoji: '🏖️', name: 'Saturday', hours: 'Weekend'  },
+  sunday:   { emoji: '🌿', name: 'Sunday',   hours: 'Weekend'  },
 };
 let shiftConfig = JSON.parse(JSON.stringify(DEFAULT_SHIFT_CONFIG));
 
