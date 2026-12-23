@@ -1455,6 +1455,9 @@
     .shift-group { margin-bottom: 10px; }
     .sg-label { color: var(--muted); font-size: 0.7rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 7px; }
 
+    /* ═══════════════ SHIFT WHO BADGE ═══════════════ */
+    .shift-who { display:block; font-size:0.68rem; font-weight:700; color:var(--mint); margin-top:3px; min-height:1em; letter-spacing:0.3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:80px; }
+
     /* ═══════════════ PREV SHIFT HANDOVER PANEL ═══════════════ */
     #prev-shift-panel { margin: 10px 0 2px; }
     .psp-card { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.09); border-radius: 10px; overflow: hidden; }
@@ -2016,16 +2019,19 @@
               <span class="shift-emoji">🌅</span>
               <span class="shift-name">Morning</span>
               <span class="shift-time">6AM–2PM</span>
+              <span class="shift-who" id="who-morning"></span>
             </button>
             <button class="shift-card s-midday" onclick="selectShift('midday', this, 'weekdays')">
               <span class="shift-emoji">☀️</span>
               <span class="shift-name">Midday</span>
               <span class="shift-time">2PM–10PM</span>
+              <span class="shift-who" id="who-midday"></span>
             </button>
             <button class="shift-card s-night" onclick="selectShift('night', this, 'weekdays')">
               <span class="shift-emoji">🌙</span>
               <span class="shift-name">Night</span>
               <span class="shift-time">10PM–6AM</span>
+              <span class="shift-who" id="who-night"></span>
             </button>
           </div>
         </div>
@@ -2037,11 +2043,13 @@
               <span class="shift-emoji">🏖️</span>
               <span class="shift-name">Saturday</span>
               <span class="shift-time">Weekend</span>
+              <span class="shift-who" id="who-saturday"></span>
             </button>
             <button class="shift-card s-night" onclick="selectShift('sunday', this, 'weekends')">
               <span class="shift-emoji">🌿</span>
               <span class="shift-name">Sunday</span>
               <span class="shift-time">Weekend</span>
+              <span class="shift-who" id="who-sunday"></span>
             </button>
           </div>
         </div>
@@ -3188,6 +3196,7 @@ async function showAppScreen() {
   await loadRooms();
   await loadCareProfile(isAdmin);
   applyRestoredShiftUI();
+  loadShiftRoster();
   loadNotes();
   loadSupplies();
   loadLaundryLog();
@@ -3313,6 +3322,7 @@ function finalizeShiftSelect() {
     if (rb) rb.style.display = 'inline-block';
   }
   saveDraft();
+  saveShiftRoster();
   loadPreviousShiftSummary();
 }
 
@@ -3422,6 +3432,37 @@ async function loadPreviousShiftSummary() {
       <div class="psp-body" style="display:none">${bodyHtml}</div>
     </div>`;
   } catch(e) { console.warn('prev shift load failed', e); }
+}
+
+async function saveShiftRoster() {
+  if (!currentUser || !selectedShift) return;
+  const firstName = (currentData?.name || currentUser.email || '').split(' ')[0].split('@')[0];
+  const key = localDateStr() + '_' + selectedShift;
+  try {
+    await db.collection('facilities').doc(FACILITY).set(
+      { shiftRoster: { [key]: { name: firstName, uid: currentUser.uid, at: Date.now() } } },
+      { merge: true }
+    );
+    renderShiftRoster({ [key]: { name: firstName } });
+  } catch(e) { console.warn('shift roster save failed', e); }
+}
+
+async function loadShiftRoster() {
+  try {
+    const snap = await db.collection('facilities').doc(FACILITY).get();
+    const roster = snap.data()?.shiftRoster || {};
+    renderShiftRoster(roster);
+  } catch(e) {}
+}
+
+function renderShiftRoster(roster) {
+  const today = localDateStr();
+  ['morning','midday','night','saturday','sunday'].forEach(shift => {
+    const el = document.getElementById('who-' + shift);
+    if (!el) return;
+    const entry = roster[today + '_' + shift];
+    el.textContent = entry?.name ? '👤 ' + entry.name : '';
+  });
 }
 
 function saveDraft() {
