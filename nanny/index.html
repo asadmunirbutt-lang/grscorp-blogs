@@ -4922,7 +4922,6 @@ async function deleteMedlogEntry(id) {
   try { await db.collection('care_meds').doc(id).delete(); loadMedlogList(); }
   catch(e) { showToast('Error', true); }
 }
-}
 
 // ================================================================
 //  ADMIN — STAFF
