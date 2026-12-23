@@ -1455,6 +1455,23 @@
     .shift-group { margin-bottom: 10px; }
     .sg-label { color: var(--muted); font-size: 0.7rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 7px; }
 
+    /* ═══════════════ PREV SHIFT HANDOVER PANEL ═══════════════ */
+    #prev-shift-panel { margin: 10px 0 2px; }
+    .psp-card { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.09); border-radius: 10px; overflow: hidden; }
+    .psp-hdr  { display: flex; align-items: center; gap: 7px; padding: 9px 13px; cursor: pointer; background: rgba(255,255,255,0.03); font-size: 0.83rem; font-weight: 600; user-select: none; }
+    .psp-hdr:hover { background: rgba(255,255,255,0.06); }
+    .psp-body { padding: 8px 13px 10px; }
+    .psp-room { display: flex; gap: 8px; padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 0.8rem; }
+    .psp-room:last-child { border-bottom: none; }
+    .psp-rname { font-weight: 700; color: var(--teal); min-width: 110px; flex-shrink: 0; }
+    .psp-detail { flex: 1; }
+    .psp-done-line { color: var(--mint); }
+    .psp-miss-line { color: var(--coral); }
+    .psp-skip-line { color: rgba(255,255,255,0.35); font-size: 0.75rem; }
+    .psp-unsub { color: var(--orange); font-style: italic; }
+    .psp-time  { opacity: 0.55; font-size: 0.75rem; }
+    .psp-empty { color: var(--muted); font-size: 0.82rem; padding: 10px 0; text-align: center; }
+
     /* ═══════════════ CRITICAL BADGE ═══════════════ */
     .critical-badge {
       background: linear-gradient(135deg, #ff1744, #ff6b6b);
@@ -2030,6 +2047,9 @@
         </div>
 
       </div>
+
+      <!-- Previous shift handover panel -->
+      <div id="prev-shift-panel"></div>
 
       <!-- Quick nav shortcuts -->
       <div class="quick-nav">
@@ -3293,6 +3313,94 @@ function finalizeShiftSelect() {
     if (rb) rb.style.display = 'inline-block';
   }
   saveDraft();
+  loadPreviousShiftSummary();
+}
+
+const PREV_SHIFT_MAP = {
+  midday:   { shift: 'morning', dateDelta: 0  },
+  night:    { shift: 'midday',  dateDelta: 0  },
+  morning:  { shift: 'night',   dateDelta: -1 },
+};
+
+async function loadPreviousShiftSummary() {
+  const panel = document.getElementById('prev-shift-panel');
+  if (!panel) return;
+  panel.innerHTML = '';
+  const prev = PREV_SHIFT_MAP[selectedShift];
+  if (!prev) return;
+
+  const d = new Date();
+  d.setDate(d.getDate() + prev.dateDelta);
+  const prevDate = d.toISOString().slice(0, 10);
+  const facility = currentData?.facility || FACILITY;
+  const SHIFT_LABELS = { morning: '🌅 Morning', midday: '☀️ Midday', night: '🌙 Night', saturday: '🏖️ Saturday', sunday: '🌿 Sunday' };
+
+  try {
+    const snap = await db.collection('submissions')
+      .where('facility', '==', facility)
+      .where('shift', '==', prev.shift)
+      .where('date', '==', prevDate)
+      .orderBy('timestamp', 'desc')
+      .get();
+
+    if (snap.empty) {
+      panel.innerHTML = `<div class="psp-card"><div class="psp-hdr" style="cursor:default">📋 ${SHIFT_LABELS[prev.shift] || prev.shift} shift — <span style="color:var(--coral);margin-left:4px">nothing submitted</span></div></div>`;
+      return;
+    }
+
+    // Keep latest submission per room
+    const byRoom = {};
+    snap.docs.forEach(doc => {
+      const data = doc.data();
+      if (!byRoom[data.roomId]) byRoom[data.roomId] = data;
+    });
+
+    // Workers who did the shift
+    const workers = [...new Set(snap.docs.map(d => { const n = d.data().userName; return n && n !== d.data().userEmail ? n.split(' ')[0] : (d.data().userEmail || '').split('@')[0]; }))];
+    const when = prev.dateDelta < 0 ? 'yesterday' : 'today';
+
+    // Rooms not covered by this shift (compare against loaded rooms list)
+    const coveredIds = new Set(Object.keys(byRoom));
+    const notCovered = rooms.filter(r => r.id !== 'laundry-room' && !coveredIds.has(r.id));
+
+    let bodyHtml = '';
+    Object.values(byRoom).forEach(sub => {
+      const tasks = sub.tasks || [];
+      const done   = tasks.filter(t => t.status === 'yes');
+      const missed = tasks.filter(t => t.status === 'carry-over');
+      const noNeed = tasks.filter(t => t.status === 'not-needed');
+
+      let detail = '';
+      if (done.length) {
+        const taskList = done.map(t => {
+          const time = t.markedAt ? `<span class="psp-time">(${new Date(t.markedAt).toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'})})</span>` : '';
+          return t.name + ' ' + time;
+        }).join(', ');
+        detail += `<div class="psp-done-line">✅ ${done.length} done — <span style="opacity:0.75;font-size:0.76rem">${taskList}</span></div>`;
+      }
+      if (missed.length) {
+        detail += `<div class="psp-miss-line">⏳ Carry-over: ${missed.map(t => t.name + (t.laterNote ? ' (' + t.laterNote + ')' : '')).join(', ')}</div>`;
+      }
+      if (noNeed.length) {
+        detail += `<div class="psp-skip-line">🚫 Not needed: ${noNeed.map(t => t.name).join(', ')}</div>`;
+      }
+      if (!done.length && !missed.length) detail = `<div class="psp-miss-line">No tasks recorded</div>`;
+
+      bodyHtml += `<div class="psp-room"><div class="psp-rname">${sub.room}</div><div class="psp-detail">${detail}</div></div>`;
+    });
+
+    if (notCovered.length) {
+      bodyHtml += `<div class="psp-room"><div class="psp-rname psp-unsub">❌ Not submitted</div><div class="psp-detail psp-unsub">${notCovered.map(r => r.name).join(', ')}</div></div>`;
+    }
+
+    panel.innerHTML = `<div class="psp-card">
+      <div class="psp-hdr" onclick="const b=this.nextElementSibling;b.style.display=b.style.display==='none'?'':'none'">
+        📋 Previous: <strong style="margin:0 3px">${SHIFT_LABELS[prev.shift]}</strong> (${when}) · ${workers.join(' + ')}
+        <span style="margin-left:auto;opacity:0.5;font-size:0.7rem">▼ tap to expand</span>
+      </div>
+      <div class="psp-body" style="display:none">${bodyHtml}</div>
+    </div>`;
+  } catch(e) { console.warn('prev shift load failed', e); }
 }
 
 function saveDraft() {
