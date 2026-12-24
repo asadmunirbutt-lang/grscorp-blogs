@@ -6286,6 +6286,7 @@ let careSettings = {
 let careDate = localDateStr();
 let careLogLoadedDate = null; // tracks which date is currently in memory
 let clFoodEntries = [], clFeedEntries = [], clGlucoseEntries = [], clFluidEntries = [], clUrineEntries = [], clVomitEntries = [], clMedEntries = [], clVitalsEntries = [];
+let clCaregiverFoodEntries = []; // foodlog entries logged by caregivers (not from care log)
 let selectedCLMedName = 'other';
 
 async function loadCareLog() {
@@ -6296,7 +6297,7 @@ async function loadCareLog() {
   populateFoodLibrarySelect();
   setDefaultTimes();
   const byTime = (a,b) => (a.time||'').localeCompare(b.time||'');
-  const [food, feeds, glucose, fluids, meds, vitals] = await Promise.all([
+  const [food, feeds, glucose, fluids, meds, vitals, cgFood] = await Promise.all([
     db.collection('care_food').where('facility','==',FACILITY).where('date','==',careDate).get()
       .catch(e=>{console.error('[CareLog] care_food load failed:',e);return{docs:[]}}),
     db.collection('care_feeds').where('facility','==',FACILITY).where('date','==',careDate).get()
@@ -6309,8 +6310,29 @@ async function loadCareLog() {
       .catch(e=>{console.error('[CareLog] medications load failed:',e);return{docs:[]}}),
     db.collection('care_vitals').where('facility','==',FACILITY).where('date','==',careDate).get()
       .catch(e=>{console.error('[CareLog] care_vitals load failed:',e);return{docs:[]}}),
+    db.collection('foodlog').where('facility','==',FACILITY).where('date','==',careDate).get()
+      .catch(e=>{console.error('[CareLog] foodlog load failed:',e);return{docs:[]}}),
   ]);
   clFoodEntries    = food.docs.map(d   => ({id:d.id,...d.data()})).sort(byTime);
+  // Caregiver food entries: foodlog items NOT cross-posted from care log
+  clCaregiverFoodEntries = cgFood.docs
+    .map(d => ({id:d.id,...d.data()}))
+    .filter(e => !e.fromCareLog)
+    .map(e => {
+      const lib = FOOD_LIBRARY.find(f => f.name === e.meal);
+      const qty = parseFloat(e.qty) || 1;
+      return {
+        ...e,
+        item: e.meal,
+        amount: qty,
+        unit: lib ? lib.unit : '',
+        kcal:    lib ? lib.kcal    * qty : 0,
+        protein: lib ? lib.protein * qty : 0,
+        sodium:  lib ? lib.sodium  * qty : 0,
+        fromCaregiver: true,
+      };
+    })
+    .sort((a,b) => (a.timestamp?.seconds||0) - (b.timestamp?.seconds||0));
   clFeedEntries    = feeds.docs.map(d  => ({id:d.id,...d.data()})).sort((a,b)=>(a.startTime||'').localeCompare(b.startTime||''));
   clGlucoseEntries = glucose.docs.map(d=> ({id:d.id,...d.data()})).sort(byTime);
   const allFluids  = fluids.docs.map(d => ({id:d.id,...d.data()})).sort(byTime);
@@ -6445,10 +6467,11 @@ function renderCLFood() {
   const list = document.getElementById('cl-food-list');
   const badge = document.getElementById('cl-food-badge');
   if (!list) return;
-  if (!clFoodEntries.length) { list.innerHTML = '<div style="color:var(--muted);font-size:0.84rem">No food logged yet.</div>'; badge.style.display='none'; return; }
-  badge.textContent = clFoodEntries.length;
+  const totalEntries = clFoodEntries.length + clCaregiverFoodEntries.length;
+  if (!totalEntries) { list.innerHTML = '<div style="color:var(--muted);font-size:0.84rem">No food logged yet.</div>'; badge.style.display='none'; return; }
+  badge.textContent = totalEntries;
   badge.style.display = '';
-  list.innerHTML = clFoodEntries.map(e => `
+  const adminRows = clFoodEntries.map(e => `
     <div class="cl-entry">
       <div class="cl-entry-main">
         <strong>${e.item}</strong> × ${e.amount}${e.unit?' '+e.unit:''} — ${e.pctEaten}% eaten
@@ -6457,6 +6480,18 @@ function renderCLFood() {
       <span class="cl-entry-time">${fmt12(e.time)}</span>
       <button class="cl-entry-del" onclick="deleteCLEntry('care_food','${e.id}','food')">✕</button>
     </div>`).join('');
+  const cgRows = clCaregiverFoodEntries.map(e => `
+    <div class="cl-entry" style="border-left:2px solid rgba(84,160,255,0.4)">
+      <div class="cl-entry-main">
+        <span style="font-size:0.68rem;background:rgba(84,160,255,0.15);color:#54a0ff;border-radius:4px;padding:1px 5px;margin-right:4px">caregiver</span>
+        <strong>${escHtml(e.item)}</strong> × ${e.amount}${e.unit?' '+e.unit:''}
+        ${e.notes?`<span style="color:var(--muted);font-size:0.8rem"> — ${escHtml(e.notes)}</span>`:''}
+        <br><span style="color:var(--muted);">${e.kcal>0?e.kcal.toFixed(0)+' kcal · '+e.protein.toFixed(1)+'g protein':'nutrition not in library'}</span>
+        <span style="color:var(--muted);font-size:0.78rem"> · by ${escHtml(e.userName||'')}</span>
+      </div>
+      <span class="cl-entry-time">${e.timestamp?.toDate?new Date(e.timestamp.toDate()).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):''}</span>
+    </div>`).join('');
+  list.innerHTML = adminRows + (cgRows ? `<div style="margin-top:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,0.07)">${cgRows}</div>` : '');
 }
 
 // ── Tube feeds ──
@@ -6943,10 +6978,11 @@ function renderCLVomit() {
 // ── Summary + Calculator ──
 
 function renderCLSummary() {
-  // Food totals
-  const foodKcal    = clFoodEntries.reduce((s,e)  => s + (e.kcal||0), 0);
-  const foodProtein = clFoodEntries.reduce((s,e)  => s + (e.protein||0), 0);
-  const foodSodium  = clFoodEntries.reduce((s,e)  => s + (e.sodium||0), 0);
+  // Food totals — combine admin care_food entries + caregiver foodlog entries
+  const allFoodEntries = [...clFoodEntries, ...clCaregiverFoodEntries];
+  const foodKcal    = allFoodEntries.reduce((s,e)  => s + (e.kcal||0), 0);
+  const foodProtein = allFoodEntries.reduce((s,e)  => s + (e.protein||0), 0);
+  const foodSodium  = allFoodEntries.reduce((s,e)  => s + (e.sodium||0), 0);
   // Feed totals
   const feedKcal    = clFeedEntries.reduce((s,e)  => s + (e.feedKcal||0), 0);
   const feedProtein = clFeedEntries.reduce((s,e)  => s + (e.feedProtein||0), 0);
