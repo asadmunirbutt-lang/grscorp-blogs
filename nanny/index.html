@@ -3366,8 +3366,16 @@ function finalizeShiftSelect() {
 const PREV_SHIFT_MAP = {
   midday:   { shift: 'morning', dateDelta: 0  },
   night:    { shift: 'midday',  dateDelta: 0  },
-  morning:  { shift: 'night',   dateDelta: -1 },
+  // morning looks for night shift — allow today OR yesterday because night shifts
+  // that run past midnight get submitted with today's date, not yesterday's
+  morning:  { shift: 'night',   dateDelta: -1, alsoCheckDelta: 0 },
 };
+
+function localDateAtDelta(delta) {
+  const d = new Date();
+  d.setDate(d.getDate() + delta);
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
 
 async function loadPreviousShiftSummary() {
   const panel = document.getElementById('prev-shift-panel');
@@ -3376,10 +3384,9 @@ async function loadPreviousShiftSummary() {
   const prev = PREV_SHIFT_MAP[selectedShift];
   if (!prev) return;
 
-  // Use local date (same as how submissions store their date) — NOT toISOString() which is UTC
-  const d = new Date();
-  d.setDate(d.getDate() + prev.dateDelta);
-  const prevDate = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  const prevDate  = localDateAtDelta(prev.dateDelta);
+  // Extra date to check (e.g. night shift submitted after midnight counts as today)
+  const alsoDate  = prev.alsoCheckDelta != null ? localDateAtDelta(prev.alsoCheckDelta) : null;
   const facility = currentData?.facility || FACILITY;
   const SHIFT_LABELS = Object.fromEntries(
     Object.entries(shiftConfig).map(([k, v]) => [k, v.emoji + ' ' + v.name])
@@ -3393,7 +3400,8 @@ async function loadPreviousShiftSummary() {
       .get();
 
     const allDocs = snap.docs.map(d => d.data())
-      .filter(s => s.facility === facility && s.shift === prev.shift && s.date === prevDate);
+      .filter(s => s.facility === facility && s.shift === prev.shift &&
+                   (s.date === prevDate || (alsoDate && s.date === alsoDate)));
 
     // Keep latest submission per room (docs already desc by timestamp)
     const byRoom = {};
@@ -3403,7 +3411,9 @@ async function loadPreviousShiftSummary() {
 
     // Workers who did the shift
     const workers = [...new Set(allDocs.map(d => { const n = d.userName; return n && n !== d.userEmail ? n.split(' ')[0] : (d.userEmail || '').split('@')[0]; }))];
-    const when = prev.dateDelta < 0 ? 'yesterday' : 'today';
+    // If submissions were found on alsoDate (today) instead of prevDate (yesterday), reflect that
+    const submittedDate = allDocs.length && alsoDate && allDocs[0].date === alsoDate ? alsoDate : prevDate;
+    const when = submittedDate === localDateAtDelta(0) ? 'today' : 'yesterday';
 
     // All rooms except laundry (these should all be submitted each shift)
     const expectedRooms = rooms.filter(r => r.id !== 'laundry-room');
