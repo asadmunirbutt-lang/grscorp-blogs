@@ -1,4 +1,5 @@
 User-agent: *
+Disallow: /BLOG_POST_TEMPLATE.html
 Allow: /
 
 Sitemap: https://blogs.grscorp.us/sitemap.xml
